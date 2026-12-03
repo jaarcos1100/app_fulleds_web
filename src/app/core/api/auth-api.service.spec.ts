@@ -25,7 +25,7 @@ describe('AuthApiService', () => {
     http.verify();
   });
 
-  /** El login calcula el SHA-1 de forma asíncrona antes de enviar: se espera a que la petición salga. */
+  /** El login es asíncrono: se espera a que la petición salga. */
   const sentRequest = async (): Promise<TestRequest> => {
     let found: TestRequest[] = [];
     await vi.waitFor(() => {
@@ -37,16 +37,13 @@ describe('AuthApiService', () => {
     return found[0];
   };
 
-  it('hace POST a /auth/login con el correo y sha1(contraseña) y devuelve el cuerpo', async () => {
+  it('hace POST a /auth/login con el correo y la contraseña en plainPassword y devuelve el cuerpo', async () => {
     const result = service.login('islero@fullcolombia.com', '123456');
 
     const request = await sentRequest();
     expect(request.request.method).toBe('POST');
-    // El backend espera sha1(contraseña) (así lo envían el front web y la app Flutter), nunca la contraseña.
-    expect(request.request.body).toEqual({
-      email: 'islero@fullcolombia.com', password: '7c4a8d09ca3762af61e59520943dc26494f8941b'
-    });
-    expect(JSON.stringify(request.request.body)).not.toContain('123456');
+    // La contraseña va en plainPassword (el backend calcula el formato guardado); no se envía el campo sha1 `password`.
+    expect(request.request.body).toEqual({ email: 'islero@fullcolombia.com', plainPassword: '123456' });
     request.flush({ success: true, body: makeLoginResponse('islero@fullcolombia.com') });
 
     expect((await result).token.access_token).toBe('access-token');

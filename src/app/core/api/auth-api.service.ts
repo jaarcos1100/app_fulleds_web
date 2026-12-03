@@ -2,7 +2,6 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom, timeout } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { sha1Hex } from '../utils/crypto';
 import { ApiError, toApiError } from './api-error';
 
 const REQUEST_TIMEOUT_MS = 15_000;
@@ -27,8 +26,9 @@ export class AuthApiService {
       throw new ApiError('NOT_CONFIGURED');
     }
     try {
-      // El backend espera sha1(contraseña), no la contraseña (lo mismo que envían el front web y la app Flutter).
-      const body = { email, password: await sha1Hex(password) };
+      // `plainPassword`: la contraseña viaja por HTTPS (en release la app no permite http) y el backend calcula el
+      // formato en que la guarda. El front web y la app Flutter siguen enviando `password` = sha1(contraseña).
+      const body = { email, plainPassword: password };
       const response = await firstValueFrom(
         this.http.post<{ success: boolean; body: LoginResponse }>(`${environment.apiUrl}/auth/login`, body)
           .pipe(timeout(REQUEST_TIMEOUT_MS)));
