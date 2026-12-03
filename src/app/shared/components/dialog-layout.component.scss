@@ -1,0 +1,26 @@
+// Estructura común de los diálogos a pantalla completa.
+// El contenido del diálogo se proyecta desde otro componente, por eso se usa ::ng-deep solo para él.
+
+.dialog-toolbar { --background: #277aa2; --color: #fff; }
+
+.icon-back { font-size: 24px; margin-left: 14px; cursor: pointer; }
+
+ion-content.dialog-content {
+  --background: #2bb8b0 url(../../../assets/background/main_background_tablet.png) center / 100% auto no-repeat fixed;
+
+  @media (max-width: 680px) {
+    --background: #2bb8b0 url(../../../assets/background/main_background.png) center / cover no-repeat fixed;
+  }
+}
+
+.dialog-inner {
+  width: 100%; max-width: 360px; margin: 0 auto; padding: 16px; box-sizing: border-box; text-align: center;
+  min-height: calc(100dvh - 56px - env(safe-area-inset-top, 0px));
+  display: flex; flex-direction: column; justify-content: center;
+
+  ::ng-deep {
+    h1 { font-size: 22px; }
+    ion-button { align-self: center; }
+    .dialog-text { margin: 12px 0 20px; font-size: 15px; }
+  }
+}

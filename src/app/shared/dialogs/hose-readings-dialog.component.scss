@@ -1,0 +1,43 @@
+// Lecturas de las mangueras: combustibles, surtidores y mangueras por lado, como el resumen de FullEDS Lite.
+// Mismo aspecto que la pantalla de tanqueos (src/app/pages/operator/tankers).
+
+.fuel-row { display: flex; gap: 8px; justify-content: center; margin: 8px 0 14px; }
+
+.infographic {
+  background: #fff; border-radius: 5px; width: 25vw; max-width: 90px; height: 25vw; max-height: 90px; padding: 8px 4px;
+  text-align: center; box-sizing: border-box; box-shadow: 0 2px 6px rgba(0, 0, 0, .15);
+
+  .ico { width: 8vw; max-width: 28px; height: 10vw; max-height: 34px; margin: 0 auto 4px; background: no-repeat center / 100% auto; }
+  span { font-size: 12px; }
+}
+
+.pump {
+  text-align: center; margin: 0 auto 18px; width: 100%;
+
+  h3 { font-weight: 300; font-size: 22px; display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 8px; }
+  h3 img { width: 34px; }
+}
+
+.sides { display: flex; box-shadow: 0 4px 10px rgba(0, 0, 0, .15); border-radius: 20px; overflow: hidden; }
+
+.side {
+  padding: 12px 4px 0; flex: 1 1 0; min-width: 0;
+
+  &.one { background: var(--green); }
+  &.two { background: var(--blue); }
+  h4 { font-weight: 300; font-size: 18px; margin: 0 0 10px; }
+}
+
+.hose {
+  background: #fff; border-radius: 18px; margin: 0 6px 14px; padding: 10px 14px; min-height: 84px; text-align: left; cursor: pointer;
+  box-shadow: 0 8px 14px rgba(0, 0, 0, .22); min-width: 0;
+
+  .nm {
+    display: block; font-size: 18px; font-weight: 400; line-height: 1.2; text-transform: uppercase; overflow-wrap: anywhere;
+  }
+  .num { font-size: 22px; margin-right: 2px; }
+  .vol { display: block; font-size: 13px; margin-top: 8px; font-weight: 300; }
+  small { display: block; font-size: 11px; margin-top: 3px; font-weight: 300; }
+}
+
+.error { padding: 8px 12px; margin: 4px 0 14px; font-size: 15px; }

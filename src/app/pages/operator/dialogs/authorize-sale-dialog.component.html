@@ -1,0 +1,36 @@
+<app-dialog-layout title="Carga">
+  <h1>Consultar cupo por documento o nombre</h1>
+  <div class="field">
+    <input placeholder="Documento o nombre" [formControl]="document" list="quota-clients" (input)="onDocumentInput()">
+    <datalist id="quota-clients">
+      @for (client of suggestions(); track client.id ?? client.nit) {
+        <option [value]="client.nit">{{ client.name }}</option>
+      }
+    </datalist>
+  </div>
+
+  <h1>Ingresa la placa del vehículo</h1>
+  <div class="field">
+    <input placeholder="Placa" maxlength="6" [formControl]="plate" (input)="onPlateInput()" class="uppercase"
+           [class.invalid]="!!plateError()">
+  </div>
+  @if (plateError()) { <div class="field-err">{{ plateError() }}</div> }
+
+  <div class="field">
+    <input type="number" inputmode="decimal" placeholder="Cantidad de volumen (galones)" [formControl]="volume"
+           (input)="onVolumeInput()" [class.invalid]="!!valueError()">
+  </div>
+  <div class="field">
+    <input type="number" inputmode="numeric" placeholder="Cantidad de dinero" [formControl]="money"
+           (input)="onMoneyInput()" [class.invalid]="!!valueError()">
+  </div>
+  @if (valueError()) { <div class="field-err">{{ valueError() }}</div> }
+
+  <div class="quick">
+    @for (amount of quickAmounts; track amount) {
+      <ion-button (click)="setQuickAmount(amount)">{{ amount | cop }}</ion-button>
+    }
+  </div>
+
+  <ion-button class="main-button" (click)="authorize()">Continuar</ion-button>
+</app-dialog-layout>

@@ -1,0 +1,78 @@
+<app-dialog-layout title="Regresar">
+  <h1>REGISTRAR EMPRESA O USUARIO</h1>
+
+  @if (noLocations()) {
+    <div class="error">Aún no se han descargado las ciudades. Conéctate a internet una vez para poder crear clientes.</div>
+  }
+  @if (formError()) { <div class="error" role="alert">{{ formError() }}</div> }
+
+  <div class="field">
+    <input placeholder="Nombre o Razón social" maxlength="120" [value]="form().names" [class.invalid]="!!errors().names"
+           (input)="set('names', $any($event.target).value)">
+  </div>
+  @if (errors().names) { <div class="field-err">{{ errors().names }}</div> }
+
+  <ion-checkbox class="check" labelPlacement="end" [checked]="form().legalPerson"
+                (ionChange)="set('legalPerson', $event.detail.checked)">¿Es una persona jurídica?</ion-checkbox>
+
+  <div class="field">
+    <input placeholder="Cédula o NIT" inputmode="numeric" maxlength="12" [value]="form().nit" [class.invalid]="!!errors().nit"
+           (input)="set('nit', $any($event.target).value)">
+  </div>
+  @if (errors().nit) { <div class="field-err">{{ errors().nit }}</div> }
+
+  <p class="note">El correo debe ser real para evitar problemas de facturación</p>
+
+  <div class="email">
+    <div class="field user">
+      <input type="text" placeholder="Correo" autocapitalize="none" [readonly]="useDefaultEmail()" [value]="form().emailUser" [class.invalid]="!!errors().emailUser"
+             (input)="set('emailUser', $any($event.target).value)">
+    </div>
+    <span class="at">@</span>
+    <div class="field domain">
+      @if (form().otherDomain) {
+        <input type="text" placeholder="Dominio" autocapitalize="none" [readonly]="useDefaultEmail()" [value]="form().emailDomain" [class.invalid]="!!errors().emailDomain"
+               (input)="set('emailDomain', $any($event.target).value)">
+      } @else {
+        <select aria-label="Dominio del correo" (change)="set('emailDomain', $any($event.target).value)">
+          @for (d of domains; track d) {
+            <option [value]="d" [selected]="form().emailDomain === d">{{ d }}</option>
+          }
+        </select>
+      }
+    </div>
+  </div>
+  @if (errors().emailUser) { <div class="field-err">{{ errors().emailUser }}</div> }
+  @if (errors().emailDomain) { <div class="field-err">{{ errors().emailDomain }}</div> }
+
+  @if (!useDefaultEmail()) {
+    <ion-checkbox class="check" labelPlacement="end" [checked]="form().otherDomain"
+                  (ionChange)="setOtherDomain($event.detail.checked)">Otro dominio</ion-checkbox>
+  }
+  @if (defaultEmail()) {
+    <ion-checkbox class="check" labelPlacement="end" [checked]="useDefaultEmail()"
+                  (ionChange)="toggleDefaultEmail($event.detail.checked)">Correo por defecto</ion-checkbox>
+  }
+
+  <div class="field search-field">
+    <input type="text" placeholder="Buscar Ciudad por Nombre o Código DIAN" autocomplete="off" [disabled]="noLocations()"
+           [value]="form().city" [class.invalid]="!!errors().city" (input)="setCity($any($event.target).value)">
+    <img src="assets/basket/search.svg" alt="">
+    @if (cityOptions().length > 0) {
+      <ul class="options" role="listbox">
+        @for (city of cityOptions(); track city.id) {
+          <li role="option" (click)="selectCity(city)">{{ cityLabel(city) }}</li>
+        }
+      </ul>
+    }
+  </div>
+  @if (errors().city) { <div class="field-err">{{ errors().city }}</div> }
+
+  <div class="field">
+    <input type="tel" placeholder="Teléfono" inputmode="numeric" maxlength="20" [value]="form().phone" [class.invalid]="!!errors().phone"
+           (input)="set('phone', $any($event.target).value)">
+  </div>
+  @if (errors().phone) { <div class="field-err">{{ errors().phone }}</div> }
+
+  <ion-button class="main-button" [disabled]="saving() || noLocations()" (click)="save()">Continuar</ion-button>
+</app-dialog-layout>

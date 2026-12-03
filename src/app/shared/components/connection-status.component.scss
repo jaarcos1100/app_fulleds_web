@@ -1,0 +1,18 @@
+// Indicador de conexión y de ventas pendientes
+
+.statusbar { position: fixed; top: calc(8px + var(--safe-top)); left: 8px; z-index: 30; display: flex; gap: 6px; align-items: center; }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 50px;
+  font-size: 12px; background: rgba(0, 0, 0, .28); border: 0; color: #fff; cursor: pointer; font-family: inherit;
+
+  // el de conexión solo informa: no se toca
+  &.status { cursor: default; }
+  &.sync { background: var(--violet); }
+  // hay algo que el servidor rechazó: llama la atención
+  &.sync.rejected { background: #bf4a58; }
+}
+
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green-soft); }
+
+.offline .dot { background: var(--warning); }

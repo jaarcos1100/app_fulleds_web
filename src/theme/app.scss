@@ -1,0 +1,144 @@
+// Estilos GLOBALES: solo lo que comparten varias pantallas.
+// Lo propio de cada pantalla o componente está en su archivo .scss.
+
+@font-face { font-family: 'Bauhaus-Medium'; src: url(../assets/fonts/itc-bauhaus-medium.otf); }
+@font-face { font-family: 'Roboto'; src: url(../assets/fonts/Roboto-Light.ttf); font-weight: 100 900; }
+
+* { -webkit-tap-highlight-color: transparent; }
+
+// Zonas seguras (barra de estado y de gestos). Android dibuja la app de borde a borde: según la versión del WebView
+// el espacio llega por env() o por las variables que inyecta Capacitor; se toma la mayor de las dos.
+:root {
+  --safe-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+  --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+}
+
+body {
+  color: #fff;
+  background: #2bb8b0 url(../assets/background/main_background_tablet.png) center / 100% auto no-repeat fixed;
+  @media (max-width: 680px) {
+    background-image: url(../assets/background/main_background.png);
+    background-size: cover;
+  }
+}
+
+// Cada pantalla lleva su propio fondo OPACO. Si fuera transparente, en las transiciones entre pantallas
+// se verían mezcladas la que sale y la que entra.
+ion-content {
+  --background: #2bb8b0 url(../assets/background/main_background_tablet.png) center / 100% auto no-repeat;
+  --color: #fff;
+
+  @media (max-width: 680px) {
+    --background: #2bb8b0 url(../assets/background/main_background.png) center / cover no-repeat;
+  }
+}
+
+h1 { font-weight: 300; font-size: 26px; margin: 8px 0; }
+h2 { font-weight: 100; font-size: 23px; margin: 8px 0 20px; @media (max-width: 680px) { font-size: 19px; } }
+
+// ---------- layout común ----------
+.screen { min-height: 100%; padding: calc(64px + var(--safe-top)) 14px calc(40px + var(--safe-bottom)); box-sizing: border-box; }
+.screen.center { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.wrap { width: 100%; max-width: 420px; margin: 0 auto; &.wide { max-width: none; } }
+.logo {
+  width: 350px; height: 350px; max-width: 70vw; max-height: 70vw; margin: 0 auto;
+  background: url(../assets/logo_white.png) center / contain no-repeat;
+  @media (max-width: 680px) { width: 180px; height: 180px; }
+  &.small { width: 150px; height: 110px; }
+}
+.uppercase { text-transform: uppercase; }
+.hint { font-size: 13px; opacity: .85; margin-top: 14px; }
+.empty { text-align: center; color: #0a4a68; font-size: 19px; margin-top: 30px; }
+
+// ---------- campos (login y diálogos) ----------
+.field { position: relative; margin-bottom: 14px; text-align: left; }
+.field input, .field select {
+  width: 100%; height: 3em; padding: 0 20px; font-size: 17px; border: 0; border-radius: 20px;
+  background: #fff; color: #222; outline: none; font-family: inherit; box-sizing: border-box;
+  &:focus { box-shadow: 0 0 0 3px rgba(65, 255, 199, .7); }
+  // Campo con error: contorno fino por dentro y un leve fondo rosado (antes era un aro rojo grueso).
+  &.invalid { background: #fff5f6; box-shadow: inset 0 0 0 1.5px var(--danger); }
+}
+// Mensajes de error: fondo rojo y letra blanca, con un rojo apagado (#bf4a58) en vez del rojo vivo de Ionic (#eb445a).
+// Con letra blanca tiene un contraste de 4.8:1 (el mínimo recomendado es 4.5:1).
+.field-err, .error { color: #fff; background: #bf4a58; border-radius: 10px; text-align: center; }
+.field-err { padding: 4px 10px; font-size: 13px; margin: -8px 0 12px; }
+
+// ---------- buscador (factura y canastilla) ----------
+.search {
+  display: flex; background: #fff; border-radius: 10px; align-items: center; padding: 0 12px; margin-bottom: 12px;
+  input { flex: 1; height: 44px; border: 0; outline: none; font-size: 15px; background: none; color: #222; font-family: inherit; }
+  img { width: 24px; }
+}
+
+// ---------- botones ----------
+// Estados de los botones (presionado, enfocado, cursor encima): sin definirlos, Ionic usa su azul por defecto.
+// Cada botón usa una versión apenas más oscura de su propio color, con opacidad completa.
+ion-button.main-button {
+  --background-activated: #3ae6b3; --background-focused: #3ae6b3; --background-hover: #3ae6b3;
+  --background-activated-opacity: 1; --background-focused-opacity: 1; --background-hover-opacity: 1;
+  --background: var(--mint); --color: var(--text-blue); --border-radius: 50px; --box-shadow: 0 2px 6px rgba(0, 0, 0, .25);
+  min-width: 12em; height: 2.4em; font-size: 18px; text-transform: uppercase; letter-spacing: normal;
+  &.block { width: 100%; margin-top: 12px; }
+}
+ion-button.outline-button {
+  --background-activated: rgba(255, 255, 255, .22); --background-focused: rgba(255, 255, 255, .22); --background-hover: rgba(255, 255, 255, .22);
+  --background-activated-opacity: 1; --background-focused-opacity: 1; --background-hover-opacity: 1;
+  --background: transparent; --color: #fff; --border-radius: 50px; --border-color: #fff; --border-width: 2px; --border-style: solid; --box-shadow: none;
+  min-width: 12em; height: 2.4em; font-size: 16px; text-transform: uppercase; margin-top: 14px;
+}
+ion-button.btn-next, ion-button.btn-option {
+  --background-activated: #34cfad; --background-focused: #34cfad; --background-hover: #34cfad;
+  --background-activated-opacity: 1; --background-focused-opacity: 1; --background-hover-opacity: 1;
+  --background: var(--btn-green); --color: #1b73a0; --border-radius: 10px;
+  width: 100%; height: 44px; font-size: 14px; text-transform: uppercase; margin: 14px 0 0;
+}
+
+// ---------- overlays de Ionic (viven fuera de los componentes) ----------
+ion-modal.fullscreen { --width: 100%; --height: 100%; --border-radius: 0; }
+// Avisos: tarjeta blanca redondeada (como las del menú y las mangueras) con un ícono de color según el tipo.
+// Van abajo y centrados.
+ion-toast.app-toast {
+  --background: #fff; --color: var(--blue); --border-radius: 20px;
+  --box-shadow: 0 10px 24px rgba(0, 0, 0, .28); --max-width: 420px;
+  font-size: 16px;
+
+  // El ícono va fijo a la izquierda, fuera del flujo, y el texto lleva el mismo margen a ambos lados:
+  // así queda centrado en toda la tarjeta (si el ícono ocupara espacio, el texto se correría hacia la derecha).
+  &::part(container) { position: relative; }
+  &::part(icon) { position: absolute; inset-inline-start: 16px; top: 50%; transform: translateY(-50%); margin: 0; color: var(--toast-accent); font-size: 32px; }
+  &::part(message) { flex: 1; text-align: center; font-size: 16px; line-height: 1.3; padding-inline: 56px; }
+}
+// Alertas con decisión: la misma tarjeta blanca de los avisos, con una franja del color del tipo arriba, el título en azul
+// y los botones en píldora (la acción principal en menta, como el resto de la app).
+ion-alert.app-alert {
+  --background: #fff; --width: 90vw; --max-width: 380px; --height: auto; --max-height: 85vh;
+  --border-radius: 20px; --box-shadow: 0 10px 24px rgba(0, 0, 0, .28);
+  --alert-accent: #f0a500;
+
+  .alert-wrapper { border-radius: 20px; border-top: 6px solid var(--alert-accent); overflow: hidden; }
+  .alert-head { padding: 22px 22px 6px; text-align: center; }
+  .alert-title { color: var(--blue); font-size: 22px; font-weight: 500; line-height: 1.2; }
+  // texto plano: cada línea del mensaje queda separada por una línea en blanco
+  .alert-message {
+    padding: 8px 24px 10px; text-align: left; color: #3a4a55; font-size: 15px; line-height: 1.45;
+    white-space: pre-line; max-height: 55vh; overflow-y: auto;
+  }
+  // los botones van uno debajo del otro: la acción principal arriba y Cancelar abajo (así el texto nunca se parte)
+  .alert-button-group { padding: 6px 20px 20px; gap: 10px; flex-direction: column-reverse; flex-wrap: nowrap; }
+  .alert-button {
+    width: 100%; margin: 0; height: 44px; border-radius: 50px; font-size: 15px; font-weight: 600; text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .alert-button-inner { justify-content: center; width: 100%; }
+  .app-alert-cancel { color: var(--blue); border: 2px solid var(--blue); background: transparent; }
+  .app-alert-confirm { background: var(--mint); color: var(--text-blue); }
+}
+ion-alert.app-alert-info { --alert-accent: var(--blue); }
+ion-alert.app-alert-warning { --alert-accent: #f0a500; }
+ion-alert.app-alert-error { --alert-accent: var(--danger); }
+
+ion-toast.app-toast-info { --toast-accent: var(--blue); }
+ion-toast.app-toast-success { --toast-accent: var(--green); }
+ion-toast.app-toast-warning { --toast-accent: #f0a500; }
+ion-toast.app-toast-error { --toast-accent: var(--danger); }

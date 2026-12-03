@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Venía de la app original con <drawable name="qr">qr</drawable>: un drawable cuyo valor es el texto "qr", que aapt2 rechaza
+  ("Can not extract resource from ParsedResource") y tumba :app:mergeDebugResources. Nadie lo usa (el QR del recibo se
+  genera en el código del plugin), así que se quitó.
+-->
+<resources />

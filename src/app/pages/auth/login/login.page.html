@@ -1,0 +1,37 @@
+<ion-content>
+  <section class="screen center">
+    <div class="wrap">
+      <div class="logo"></div>
+      <h2>Ingresa con tu correo y contraseña</h2>
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="field">
+          <input type="email" formControlName="email" placeholder="Correo electrónico"
+                 autocomplete="username" inputmode="email"
+                 [class.invalid]="form.controls.email.touched && form.controls.email.invalid">
+        </div>
+        <div class="field">
+          <input [type]="showPassword() ? 'text' : 'password'" formControlName="password" placeholder="Contraseña"
+                 autocomplete="current-password"
+                 [class.invalid]="form.controls.password.touched && form.controls.password.invalid">
+          <button type="button" class="toggle" (click)="showPassword.set(!showPassword())"
+                  [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+            <ion-icon [name]="showPassword() ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+          </button>
+        </div>
+        @if (error()) {
+          <div class="error">{{ error() }}</div>
+        }
+        @if (loading()) {
+          <div class="loading" role="status" aria-label="Iniciando sesión">
+            <ion-spinner name="crescent"></ion-spinner>
+          </div>
+        } @else {
+          <ion-button class="main-button" type="submit">Continuar</ion-button>
+        }
+      </form>
+    </div>
+  </section>
+</ion-content>
+<button type="button" class="settings-btn" aria-label="Configuración del equipo" (click)="openSettings()">
+  <ion-icon name="settings"></ion-icon>
+</button>

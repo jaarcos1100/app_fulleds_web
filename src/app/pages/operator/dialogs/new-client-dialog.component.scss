@@ -1,0 +1,54 @@
+// Registrar empresa o usuario: mismo orden y textos que la app original. Los campos, errores y botones comunes
+// están en src/theme/app.scss
+
+h1 { margin: 0 0 24px; font-size: 23px; letter-spacing: .5px; }
+
+.field { margin-bottom: 18px; }
+
+// campos un poco más grandes que los de otras pantallas
+.field input, .field select { height: 3.4em; font-size: 19px; padding: 0 22px; }
+
+// el aviso de error queda pegado a su campo
+.field-err { margin: -10px 0 16px; }
+
+.error { padding: 8px 12px; margin-bottom: 14px; font-size: 15px; }
+
+// "¿Es una persona jurídica?" / "Otro dominio"
+.check {
+  display: block; margin: -4px 0 16px; text-align: left; font-size: 18px; color: #fff;
+  --size: 28px;
+  --border-width: 2px; --border-radius: 7px;
+  --checkbox-background: rgba(255, 255, 255, .15); --border-color: #fff;
+  --checkbox-background-checked: var(--mint); --border-color-checked: var(--mint); --checkmark-color: #0a4a68;
+  --checkmark-width: 3px;
+
+  &::part(label) { margin-inline-start: 12px; }
+  &::part(container) { box-shadow: none; }
+}
+
+.note { margin: 0 0 10px; text-align: left; font-size: 15.5px; color: #003b19; }
+
+// correo: [usuario] @ [dominio]
+.email {
+  display: flex; align-items: flex-start; gap: 6px;
+
+  .field { margin-bottom: 18px; min-width: 0; }
+  .user { flex: 6; }
+  .domain { flex: 5; }
+  .at { flex: none; line-height: 3.4em; font-size: 20px; }
+}
+
+// buscador de ciudad: lupa a la derecha y lista de coincidencias debajo
+.search-field {
+  input { padding-right: 56px; }
+  img { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); width: 27px; height: 27px; pointer-events: none; }
+}
+
+.options {
+  position: absolute; z-index: 10; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px 0; list-style: none;
+  background: #fff; color: #1b73a0; border-radius: 14px; box-shadow: 0 8px 18px rgba(0, 0, 0, .25); text-align: left;
+
+  li { padding: 14px 20px; font-size: 16.5px; cursor: pointer; &:active { background: #d6f3ee; } }
+}
+
+ion-button { margin-top: 10px; height: 60px; font-size: 20px; }

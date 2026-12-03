@@ -1,0 +1,94 @@
+<ion-content [scrollY]="false">
+  <section class="screen basket-screen">
+    <div class="basket-wrap">
+      <div class="products">
+        <div class="search">
+          <input
+            placeholder="Buscar Producto"
+            [value]="basket.filter()"
+            (input)="basket.filter.set($any($event.target).value)"
+          />
+          <img src="assets/basket/search.svg" alt="" />
+        </div>
+
+        @if (catalog.notice()) {
+        <p class="notice">{{ catalog.notice() }}</p>
+        }
+
+        <div class="prod-grid">
+          @for (p of products(); track p.id) {
+          <div
+            class="prod"
+            [class.sold-out]="p.available === false"
+            (click)="addProduct(p)"
+          >
+            <div class="pi"></div>
+            <div class="nm">{{ p.name }}</div>
+            <div class="pr">
+              {{ p.available === false ? 'Agotado' : (priceWithTax(p) | cop) }}
+            </div>
+          </div>
+          } @empty { @if (catalog.error()) {
+          <h2 class="error full-row">{{ catalog.error() }}</h2>
+          } @else if (catalog.loading()) {
+          <h2 class="empty full-row">Cargando canastilla...</h2>
+          } @else {
+          <h2 class="empty full-row">No se encontraron Productos</h2>
+          } }
+        </div>
+      </div>
+
+      <div class="cart">
+        <div class="cart-head">Productos seleccionados</div>
+        <div class="cart-items">
+          @for (l of basket.lines(); track l.id) {
+          <div class="cart-item">
+            <span class="nm">{{ l.name }}</span>
+            <button
+              type="button"
+              class="round"
+              aria-label="Quitar uno"
+              (click)="basket.decrease(l.id)"
+            >
+              <ion-icon name="remove-outline"></ion-icon>
+            </button>
+            <b>{{ l.qty }}</b>
+            <button
+              type="button"
+              class="round"
+              aria-label="Agregar uno"
+              (click)="basket.increase(l.id)"
+            >
+              <ion-icon name="add"></ion-icon>
+            </button>
+            <span class="line-price">{{ l.price * l.qty | cop }}</span>
+            <button
+              type="button"
+              class="round"
+              aria-label="Eliminar"
+              (click)="basket.remove(l.id)"
+            >
+              <ion-icon name="close"></ion-icon>
+            </button>
+          </div>
+          }
+        </div>
+        <div class="totals">
+          <div class="t b">
+            <span>SUB TOTAL:</span><span>{{ basket.subtotal() | cop }}</span>
+          </div>
+          <div class="t">
+            <span>IMPUESTOS:</span><span>{{ basket.taxes() | cop }}</span>
+          </div>
+          <div class="t b">
+            <span>PRECIO TOTAL:</span><span>{{ basket.total() | cop }}</span>
+          </div>
+          <ion-button class="main-button block" (click)="next()"
+            >Continuar</ion-button
+          >
+        </div>
+      </div>
+    </div>
+  </section>
+</ion-content>
+<app-toolbar-custom></app-toolbar-custom>

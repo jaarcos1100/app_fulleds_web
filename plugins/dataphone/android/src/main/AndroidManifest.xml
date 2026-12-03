@@ -1,0 +1,24 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      Necesario para escribir el QR del recibo en /storage/emulated/0/images/qr,
+      ruta que espera el SDK del datáfono. En Android 6-10 el permiso de escritura
+      es en tiempo de ejecución (ver dataphonePlugin.java); en Android 11+ el
+      almacenamiento público con scoped storage ya no aplica, por eso maxSdkVersion.
+    -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
+
+    <!--
+      Desde Android 11 una app solo "ve" otras apps que declare aquí. El plugin revisa que estén instaladas las apps de
+      Credibanco antes de cobrar o imprimir: sin ellas el SDK no responde y el cobro se quedaría esperando.
+    -->
+    <queries>
+        <package android:name="com.credibanco.smartpos" />
+        <package android:name="com.credibanco.smartposperipherals" />
+        <!-- el SDK 2.4 también busca el emulador de Credibanco si no encuentra la app de pagos -->
+        <package android:name="com.credibanco.smartposemulator" />
+    </queries>
+
+    <application android:requestLegacyExternalStorage="true" />
+</manifest>

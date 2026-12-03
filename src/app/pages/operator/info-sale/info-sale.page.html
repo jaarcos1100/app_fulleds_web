@@ -1,0 +1,29 @@
+<ion-content>
+  <section class="screen center">
+    @if (sales.current(); as sale) {
+      <div class="summary">
+        <h1>RESUMEN DE LA VENTA</h1>
+
+        <div class="client-item">{{ catalog.defaultClient().name }} - {{ catalog.defaultClient().nit }}</div>
+
+        <h3><strong>Producto: </strong>{{ sale.product }}</h3>
+
+        <div class="line">
+          <h3><strong>Placa: </strong>{{ sale.plaque }}</h3>
+          <button type="button" class="refresh" aria-label="Cambiar placa" (click)="changePlaque()">
+            <ion-icon name="refresh-circle-outline"></ion-icon>
+          </button>
+        </div>
+
+        <h3><strong>Valor Unitario: $ </strong>{{ sale.price | cop: false }}</h3>
+        <h3><strong>Cantidad: </strong>{{ sale.volume }}</h3>
+        <h3><strong>Valor Total: $ </strong>{{ sale.total | cop: false }}</h3>
+
+        <div class="next">
+          <ion-button class="main-button" (click)="next()">Continuar</ion-button>
+        </div>
+      </div>
+    }
+  </section>
+</ion-content>
+<app-toolbar-custom></app-toolbar-custom>

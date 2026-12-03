@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">full eds isleros offline</string>
+    <string name="title_activity_main">full eds isleros offline</string>
+    <string name="package_name">com.fullcolombia.isleros.offline</string>
+    <string name="custom_url_scheme">com.fullcolombia.isleros.offline</string>
+</resources>

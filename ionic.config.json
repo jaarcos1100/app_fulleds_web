@@ -1,0 +1,7 @@
+{
+  "name": "fulleds-isleros-offline",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}

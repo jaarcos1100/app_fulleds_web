@@ -1,0 +1,39 @@
+// Selección de isla
+
+.islands { display: grid; gap: 12px; }
+
+.island {
+  background: #fff; color: var(--blue); border: 0; border-radius: 20px; padding: 16px; font-size: 22px;
+  font-family: 'Bauhaus-Medium', inherit; cursor: pointer; box-shadow: 0 6px 14px rgba(0, 0, 0, .2);
+
+  small { display: block; font-family: 'Roboto', sans-serif; font-size: 13px; color: #666; margin-top: 4px; }
+
+  // Isla con un turno abierto: se ve pero no se puede elegir
+  &:disabled { cursor: default; opacity: .55; box-shadow: none; }
+}
+
+// Cargando: el spinner ocupa el lugar de la lista (mismo estilo que el del login)
+.loading {
+  height: 4em;
+  display: grid;
+  place-items: center;
+
+  ion-spinner { --color: var(--mint); color: var(--mint); width: 38px; height: 38px; }
+}
+
+// Abriendo el turno: spinner con el paso en curso, en lugar de la lista (para que no parezca que no pasó nada)
+.opening {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 1.5em 0;
+
+  ion-spinner { --color: var(--mint); color: var(--mint); width: 38px; height: 38px; }
+  p { margin: 0; font-size: 17px; }
+}
+
+// Aviso que no impide trabajar (por ejemplo: "Sin conexión. Mostrando las islas guardadas")
+.notice { font-size: 13px; margin: 0 0 14px; opacity: .95; }
+
+// El aspecto del mensaje de error es el común: src/theme/app.scss
+.error { padding: 8px 12px; margin-bottom: 14px; font-size: 15px; }

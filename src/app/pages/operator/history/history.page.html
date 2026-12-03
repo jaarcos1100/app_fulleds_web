@@ -1,0 +1,37 @@
+<ion-content>
+  <section class="screen">
+    <div class="history-wrap">
+      <div class="tabs">
+        <button type="button" class="tab" [class.sel]="kind() === 'fuel'" (click)="kind.set('fuel')">
+          <img src="assets/history/fuel.svg" alt="">Combustible
+        </button>
+        <button type="button" class="tab" [class.sel]="kind() === 'basket'" (click)="kind.set('basket')">
+          <img src="assets/history/basket.svg" alt="">Canastilla
+        </button>
+      </div>
+
+      <h2 class="history-title">Últimas Ventas Realizadas</h2>
+
+      @for (s of list(); track s.id; let i = $index) {
+        <div class="card-hist">
+          <div class="n">{{ i + 1 }}</div>
+          @if (s.type === 'fuel') { <h5>Manguera: {{ s.hose }}</h5> }
+          <h5>Placa: {{ s.plaque }}</h5>
+          @if (s.type === 'fuel') {
+            <h5>Valor Unitario: $ {{ s.price | cop: false }}</h5>
+            <h5>Volumen: {{ s.volume }}</h5>
+          } @else {
+            <h5>Productos: {{ units(s.items) }}</h5>
+          }
+          <h5>Valor Total: $ {{ s.total | cop: false }}</h5>
+          <h5><span class="badge" [class.synced]="s.synced" [class.pending]="!s.synced">
+            {{ s.synced ? 'Sincronizada' : 'Pendiente de sincronizar' }}
+          </span></h5>
+        </div>
+      } @empty {
+        <h3 class="empty">No hay ventas</h3>
+      }
+    </div>
+  </section>
+</ion-content>
+<app-toolbar-custom></app-toolbar-custom>

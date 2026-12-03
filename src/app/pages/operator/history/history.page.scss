@@ -1,0 +1,29 @@
+// Histórico de tanqueos
+
+.history-wrap { max-width: 420px; margin: 0 auto; }
+
+.history-title { text-align: center; font-weight: 300; margin: 10px 0 16px; }
+
+.tabs { display: flex; gap: 10px; margin: 0 auto 14px; }
+
+.tab {
+  flex: 1; height: 56px; border: 0; border-radius: 5px; background: #fff; color: #222; font-size: 15px; font-family: inherit;
+  display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer;
+
+  img { width: 20px; }
+  &.sel { background: var(--blue); color: #fff; img { filter: brightness(0) invert(1); } }
+}
+
+.card-hist {
+  background: #fff; color: #222; border-radius: 10px; margin-bottom: 14px; padding: 12px 10px 14px; text-align: center; position: relative;
+
+  .n { position: absolute; left: 14px; top: 6px; font-size: 34px; color: var(--blue); }
+  h5 { font-weight: 400; font-size: 16px; margin: 6px 0; }
+}
+
+.badge {
+  font-size: 11px; padding: 2px 9px; border-radius: 50px; color: #fff; vertical-align: middle;
+
+  &.pending { background: var(--warning); color: #000; }
+  &.synced { background: var(--green-soft); }
+}

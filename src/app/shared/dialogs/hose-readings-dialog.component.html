@@ -1,0 +1,42 @@
+<app-dialog-layout [title]="mode === 'open' ? 'Lecturas iniciales' : 'Lecturas finales'">
+  <p class="dialog-text">
+    @if (mode === 'open') {
+      Toca cada manguera y registra lo que marca su contador (galones acumulados) antes de empezar el turno.
+    } @else {
+      Toca cada manguera y registra lo que marca ahora su contador (galones acumulados).
+    }
+  </p>
+
+  <div class="fuel-row">
+    @for (f of fuels; track f.key) {
+      <div class="infographic">
+        <div class="ico" [style.background-image]="'url(assets/fuel/' + catalog.fuel(f.key).img + ')'"></div>
+        <span [style.color]="catalog.fuel(f.key).color">{{ f.label }}</span>
+      </div>
+    }
+  </div>
+
+  @for (pump of pumps; track pump.id) {
+    <div class="pump">
+      <h3><img src="assets/summary/pump.svg" alt="">{{ pump.name }}</h3>
+      <div class="sides">
+        @for (side of pump.sides; track $index) {
+          <div class="side" [class.one]="$index === 0" [class.two]="$index === 1">
+            <h4>Lado {{ $index + 1 }}</h4>
+            @for (row of side; track row.hoseId) {
+              <div class="hose" role="button" [style.color]="catalog.fuel(row.fuel).color" (click)="edit(row)">
+                <b class="nm"><span class="num">{{ row.hoseId }}</span> {{ row.product }}</b>
+                <span class="vol">{{ shownValue(row) }} GAL</span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  @if (error()) {
+    <div class="error" role="alert">{{ error() }}</div>
+  }
+  <ion-button class="main-button" (click)="confirm()">Continuar</ion-button>
+</app-dialog-layout>

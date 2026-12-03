@@ -1,0 +1,22 @@
+{
+  "name": "bluetooth-printer",
+  "version": "0.0.1",
+  "description": "Plugin de Capacitor para imprimir en impresoras térmicas ESC/POS por Bluetooth clásico (SPP): lista las emparejadas y les manda los bytes del recibo.",
+  "private": true,
+  "license": "MIT",
+  "keywords": [
+    "capacitor",
+    "plugin",
+    "native",
+    "bluetooth",
+    "escpos"
+  ],
+  "peerDependencies": {
+    "@capacitor/core": ">=7.0.0"
+  },
+  "capacitor": {
+    "android": {
+      "src": "android"
+    }
+  }
+}

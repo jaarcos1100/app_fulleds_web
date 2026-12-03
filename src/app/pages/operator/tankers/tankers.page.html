@@ -1,0 +1,33 @@
+<ion-content>
+  <section class="screen">
+    <div class="fuel-row">
+      @for (f of fuels; track f.key) {
+        <div class="infographic">
+          <div class="ico" [style.background-image]="'url(assets/fuel/' + catalog.fuel(f.key).img + ')'"></div>
+          <span [style.color]="catalog.fuel(f.key).color">{{ f.label }}</span>
+        </div>
+      }
+    </div>
+
+    @for (pump of auth.island()?.pumps ?? []; track pump.id) {
+      <div class="pump">
+        <h3><img src="assets/summary/pump.svg" alt="">{{ pump.name || 'Surtidor ' + pump.id }}</h3>
+        <div class="sides">
+          @for (side of pump.sides; track $index) {
+            <div class="side" [class.one]="$index === 0" [class.two]="$index === 1">
+              <h4>Lado {{ $index + 1 }}</h4>
+              @for (hose of side; track hose.id) {
+                <div class="hose" [style.color]="catalog.fuel(hose.fuel).color" (click)="openHose(hose)">
+                  <b class="nm">{{ hose.product }}</b>
+                  <span class="id">Manguera {{ hose.id }}</span>
+                  <small>{{ sales.openByHose()[hose.id] ? 'Venta por imprimir' : 'Disponible' }}</small>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </section>
+</ion-content>
+<app-toolbar-custom></app-toolbar-custom>

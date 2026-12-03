@@ -1,0 +1,17 @@
+<ion-content>
+  <section class="screen center">
+    <div class="wrap wide">
+      <div class="logo small"></div>
+      <div class="menu">
+        @for (item of menu; track item.route) {
+          <button type="button" class="option-menu" (click)="go(item)">
+            <img [src]="'assets/menu/' + item.icon" alt="">
+            <span>{{ item.name }}</span>
+          </button>
+        }
+      </div>
+      <p class="user-chip">{{ auth.island()?.name }} · {{ auth.session()?.name }}</p>
+    </div>
+  </section>
+</ion-content>
+<app-toolbar-custom [showNav]="false"></app-toolbar-custom>

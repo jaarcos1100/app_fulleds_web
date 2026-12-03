@@ -1,0 +1,29 @@
+// Panel de sincronización: lo pendiente por subir, en tarjetas. Botones comunes en src/theme/app.scss
+
+h1 { margin: 0 0 12px; }
+
+h2 { margin: 22px 0 8px; font-size: 17px; text-align: left; }
+
+.count { margin-left: 6px; padding: 1px 9px; border-radius: 50px; background: rgba(255, 255, 255, .3); font-size: 14px; }
+
+.state {
+  display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 15px;
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green-soft); }
+  &.offline .dot { background: var(--warning); }
+}
+
+.empty { margin: 28px 0; font-size: 18px; }
+
+.item {
+  margin-bottom: 8px; padding: 10px 14px; border-radius: 12px; background: #fff; color: #0a4a68; text-align: left;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .15);
+
+  strong { font-size: 16px; }
+  p { margin: 3px 0 0; font-size: 13.5px; color: #4b6f80; }
+  .why { color: #bf4a58; font-weight: 600; }
+  &.rejected { outline: 2px solid #bf4a58; }
+}
+
+.main-button { margin-top: 22px; }
+
+.stop { margin: 14px 0 0; padding: 10px 14px; border-radius: 12px; background: #fff; color: #bf4a58; font-size: 14px; font-weight: 600; text-align: left; }

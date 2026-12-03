@@ -1,0 +1,27 @@
+// Resumen de la venta (mismo aspecto que la app original): el bloque va centrado en la pantalla,
+// con el texto alineado a la izquierda.
+
+.summary { text-align: left; max-width: 100%; }
+
+h1 { font-size: 26px; font-weight: 500; margin: 0 0 16px; }
+
+h3 { font-size: 22px; font-weight: 500; margin: 16px 0 10px; }
+
+.client-item {
+  display: flex; align-items: center; min-height: 40px; padding: 0 16px; margin: 10px 0;
+  background: lightskyblue; color: #000; font-size: 12px;
+}
+
+// la placa y el botón de actualizar van en la misma línea, separados
+.line {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+
+  h3 { margin: 16px 0 10px; }
+}
+
+.refresh {
+  height: 36px; min-width: 44px; border: 0; border-radius: 4px; background: #41ffc7; color: var(--text-blue);
+  display: grid; place-items: center; font-size: 26px; cursor: pointer; box-shadow: 0 2px 4px rgba(0, 0, 0, .2);
+}
+
+.next { margin-top: 3rem; text-align: center; }

@@ -1,0 +1,49 @@
+<ion-content>
+  <section class="screen center">
+    <div class="wrap">
+      <div class="logo"></div>
+      <h2>Selecciona la isla donde vas a trabajar</h2>
+
+      @if (openError()) {
+        <div class="error" role="alert">{{ openError() }}</div>
+      }
+
+      @if (openingMessage()) {
+        <div class="opening" role="status">
+          <ion-spinner name="crescent"></ion-spinner>
+          <p>{{ openingMessage() }}</p>
+        </div>
+      } @else if (station.loading()) {
+        <div class="loading" role="status" aria-label="Cargando islas">
+          <ion-spinner name="crescent"></ion-spinner>
+        </div>
+      } @else if (station.error()) {
+        <div class="error">{{ station.error() }}</div>
+        <ion-button class="main-button" (click)="reload()">Reintentar</ion-button>
+      } @else {
+        @if (station.notice()) {
+          <p class="notice">{{ station.notice() }}</p>
+        }
+        @if (!network.online()) {
+          <p class="notice offline-hint">Sin conexión: puedes continuar un turno que ya esté abierto, pero abrir uno nuevo necesita internet.</p>
+        }
+        <div class="islands">
+          @for (island of station.islands(); track island.id) {
+            <button type="button" class="island" [disabled]="opening() || blocked(island)" (click)="select(island)">
+              {{ island.name }}
+              @if (blocked(island) && island.occupied; as occupied) {
+                <small>Ocupada{{ occupied.user ? ' por ' + occupied.user : '' }}{{ since(island) ? ' desde ' + since(island) : '' }}</small>
+              } @else {
+                <small>{{ island.info }}</small>
+              }
+            </button>
+          }
+        </div>
+        @if (station.notice()) {
+          <ion-button class="outline-button" (click)="reload()">Actualizar</ion-button>
+        }
+      }
+    </div>
+  </section>
+</ion-content>
+<app-toolbar-custom [showNav]="false"></app-toolbar-custom>

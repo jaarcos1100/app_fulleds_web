@@ -1,0 +1,70 @@
+<app-dialog-layout title="Configuración">
+  <h1>Configuración del equipo</h1>
+
+  <div class="setting">
+    <span>¿Es datáfono de Credibanco?</span>
+    <ion-toggle [checked]="dataphone()" (ionChange)="dataphone.set($event.detail.checked)" aria-label="Es datáfono de Credibanco"></ion-toggle>
+  </div>
+
+  <div class="setting">
+    <span>¿Es impresora de Credibanco?</span>
+    <ion-toggle [checked]="printer()" (ionChange)="printer.set($event.detail.checked)" aria-label="Es impresora de Credibanco"></ion-toggle>
+  </div>
+
+  <section class="bluetooth" aria-label="Impresora Bluetooth">
+    <h2>Impresora Bluetooth</h2>
+    @if (printer()) {
+      <p class="hint">Con la impresora de Credibanco activada, los recibos salen por esa. La Bluetooth se usa solo si la desactivas.</p>
+    }
+
+    @if (bluetoothPrinter(); as selected) {
+      <div class="chosen">
+        <div class="chosen-info">
+          <span class="chosen-name">{{ selected.name }}</span>
+          <span class="chosen-address">{{ selected.address }}</span>
+        </div>
+        <button type="button" class="remove" (click)="removePrinter()">Quitar</button>
+      </div>
+      <p class="label">Ancho del papel</p>
+      <div class="papers" role="radiogroup" aria-label="Ancho del papel">
+        @for (paper of papers; track paper) {
+          <button type="button" class="paper" role="radio" [attr.aria-checked]="selected.paper === paper"
+                  [class.sel]="selected.paper === paper" (click)="setPaper(paper)">{{ paper }} mm</button>
+        }
+      </div>
+      <ion-button class="btn-option" [disabled]="testing()" (click)="printTest()">
+        {{ testing() ? 'Imprimiendo…' : 'Imprimir prueba' }}
+      </ion-button>
+    } @else {
+      <p class="hint">Sin impresora: los recibos se muestran en pantalla.</p>
+    }
+
+    <ion-button class="outline-button" [disabled]="searching()" (click)="searchPrinters()">
+      {{ searching() ? 'Buscando…' : (bluetoothPrinter() ? 'Cambiar impresora' : 'Buscar impresoras emparejadas') }}
+    </ion-button>
+
+    @if (paired(); as devices) {
+      @if (devices.length === 0) {
+        <p class="hint">No hay dispositivos emparejados. Empareja la impresora en los ajustes de Bluetooth de Android y busca de nuevo.</p>
+      } @else {
+        <p class="hint">Elige la impresora:</p>
+        @for (device of devices; track device.address) {
+          <button type="button" class="device" (click)="choosePrinter(device)">
+            <span class="chosen-name">{{ device.name }}</span>
+            <span class="chosen-address">{{ device.address }}</span>
+          </button>
+        }
+      }
+    }
+
+    @if (bluetoothError()) { <p class="bt-error" role="alert">{{ bluetoothError() }}</p> }
+  </section>
+
+  <div class="field">
+    <input type="password" placeholder="Contraseña" autocomplete="off" [formControl]="password"
+           [class.invalid]="!!passwordError()" (input)="passwordError.set('')">
+  </div>
+  @if (passwordError()) { <div class="field-err">{{ passwordError() }}</div> }
+
+  <ion-button class="main-button" (click)="save()">Guardar</ion-button>
+</app-dialog-layout>

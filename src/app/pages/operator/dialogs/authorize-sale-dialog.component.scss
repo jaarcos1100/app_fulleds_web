@@ -1,0 +1,19 @@
+// Carga: placa, volumen y dinero. Espaciado entre secciones;
+// los campos y botones comunes están en src/theme/app.scss
+
+h1 { margin: 32px 0 16px; }
+h1:first-child { margin-top: 0; }
+
+.field { margin-bottom: 24px; }
+
+// el aviso de error queda pegado a su campo
+.field-err { margin: -14px 0 24px; }
+
+// montos rápidos: tres por fila
+.quick {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 20px;
+
+  ion-button { margin: 0; --padding-start: 4px; --padding-end: 4px; font-size: 15px; }
+}
+
+.main-button { margin-top: 8px; }

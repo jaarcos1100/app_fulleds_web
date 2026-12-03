@@ -1,0 +1,201 @@
+<ion-content>
+  <section class="screen">
+    <div class="step">
+
+      @if (step() === 1) {
+        <div class="step-head"><div class="circle">1 de 3</div><h4>Selecciona el cliente</h4></div>
+        <p class="plate-line">Placa <strong>{{ plaque() }}</strong></p>
+
+        <div class="search">
+          <input placeholder="Buscar otro cliente por NIT, Cédula o Nombre"
+                 [value]="query()" (input)="setQuery($any($event.target).value)">
+          <img src="assets/basket/search.svg" alt="">
+        </div>
+
+        @if (clientService.rejected().length > 0) {
+          <p class="hint">
+            El servidor rechazó {{ clientService.rejected().length }} cliente(s) creado(s) en este equipo:
+            {{ clientService.rejected()[0].name }} — {{ clientService.rejected()[0].error }}
+          </p>
+        }
+
+        @if (searching()) {
+          <h5 class="list-title">Resultados</h5>
+          @for (c of clients(); track c.id ?? c.nit) {
+            <ng-container *ngTemplateOutlet="row; context: { $implicit: c }"></ng-container>
+          }
+          @if (clients().length === 0) {
+            <p class="hint">No hay clientes que coincidan{{ network.online() ? '' : ' (sin conexión: solo se buscan los guardados en este equipo)' }}. Puedes crear uno nuevo.</p>
+          }
+        } @else {
+          <!-- el consumidor final va de primero y es el elegido mientras no se escoja otro cliente -->
+          <ng-container *ngTemplateOutlet="row; context: { $implicit: finalConsumer() }"></ng-container>
+          <h5 class="list-title">
+            Clientes de esta placa
+            @if (plateRefreshing()) {
+              <ion-spinner name="crescent" class="plate-spinner" role="status" aria-label="Consultando la placa en el servidor"></ion-spinner>
+            }
+          </h5>
+          @if (plateLoading()) {
+            <p class="hint plate-loading"><ion-spinner name="crescent" aria-hidden="true"></ion-spinner> Consultando la placa…</p>
+          } @else {
+            @for (c of plateClients(); track c.id ?? c.nit) {
+              <ng-container *ngTemplateOutlet="row; context: { $implicit: c }"></ng-container>
+            }
+            @if (plateClients().length === 0) {
+              <p class="hint">
+                Esta placa no tiene clientes registrados{{ network.online() ? '' : ' (o no se conocen sin conexión)' }}.
+                Busca uno o crea uno nuevo.
+              </p>
+            }
+          }
+        }
+
+        <div class="client new" (click)="newClient()">+ Crear nuevo cliente</div>
+        <ion-button class="btn-next" (click)="goTo(2)">Siguiente</ion-button>
+      }
+
+      @if (step() === 2) {
+        <button type="button" class="back-btn" aria-label="Volver" (click)="goTo(1)"><ion-icon name="arrow-back"></ion-icon></button>
+        <div class="step-head"><div class="circle">2 de 3</div><h4>Selecciona el tipo de venta</h4></div>
+        @if (restrictionLoading()) {
+          <!-- hasta conocer la restricción no se muestran los tipos: así no aparecen todos y luego se quitan -->
+          <p class="hint plate-loading" role="status">
+            <ion-spinner name="crescent" aria-hidden="true"></ion-spinner> Consultando restricciones del cliente…
+          </p>
+        } @else if (restrictionUnknown()) {
+          <p class="error" role="alert">
+            No se pudo verificar la restricción de este cliente{{ network.online() ? '' : ' sin conexión' }}.
+            Vuelve y elige otro cliente, o intenta de nuevo cuando haya conexión.
+          </p>
+        } @else {
+        @for (t of saleTypes(); track t.code) {
+          <div class="opt" [class.sel]="saleType() === t.code" (click)="saleType.set(t.code)">
+            <div class="ic"><ion-icon [name]="t.icon"></ion-icon></div>
+            <span>{{ t.name }}</span>
+          </div>
+        }
+        @if (restrictionHint()) {
+          <p class="hint">{{ restrictionHint() }}</p>
+        }
+        @if (isQuota()) {
+          @if (quotaBlock()) {
+            <p class="error" role="alert">{{ quotaBlock() }}</p>
+          } @else {
+            @if (saleType() === 'cupo') {
+              <p class="hint">
+                Cliente: {{ selectedClient().name }}.
+                @if (creditLoading()) {
+                  Consultando el cupo…
+                } @else if (credit() !== undefined) {
+                  Cupo disponible: {{ credit() | cop }}.
+                }
+              </p>
+            } @else {
+              <p class="hint">Cliente: {{ selectedClient().name }}. El cupo libre no valida ni descuenta nada del cupo.</p>
+            }
+            @if (plateHasSelectedClient()) {
+              <p class="hint">La placa {{ plaque() }} está registrada para este cliente.</p>
+            } @else {
+              <p class="hint">La placa {{ plaque() }} no está registrada para este cliente: el servidor rechazará la venta.</p>
+            }
+          }
+        }
+        @if (saleType() === 'fe' && network.online()) {
+          <p class="hint">La factura se emite a la DIAN al finalizar.</p>
+        }
+        @if (saleType() === 'fe' && !network.online()) {
+          <p class="hint">Sin conexión: la factura electrónica quedará en cola y se emitirá al sincronizar.</p>
+        }
+        }
+        <ion-button class="btn-next" [disabled]="!!quotaBlock() || restrictionLoading() || restrictionUnknown() || creditLoading()" (click)="goTo(3)">Siguiente</ion-button>
+      }
+
+      @if (step() === 3) {
+        @if (!invoice() && copies() === 0 && !done()) {
+          <button type="button" class="back-btn" aria-label="Volver" (click)="goTo(2)"><ion-icon name="arrow-back"></ion-icon></button>
+        }
+        <div class="step-head">
+          <div class="circle">3 de 3</div>
+          <h4>{{ isQuota() ? 'Finaliza la venta' : 'Selecciona el medio de pago' }}</h4>
+        </div>
+
+        @if (invoice(); as issued) {
+          <p class="issued">{{ issuedText(issued) }}</p>
+        }
+        @if (emitError()) {
+          <p class="error" role="alert">{{ emitError() }}</p>
+        }
+        @if (copies() === 0 && !done() && !invoice()) {
+          <input class="plain-input" placeholder="Kilometros recorridos(opcional)" inputmode="numeric"
+                 [value]="km()" (input)="km.set($any($event.target).value)">
+          @if (isQuota()) {
+            <p class="hint">Venta a crédito: no se cobra en el momento, así que no se elige medio de pago.</p>
+          } @else if (saleType() === 'fe' && restrictedPayment(); as vale) {
+            <p class="hint">Por la restricción del cliente, esta factura sale con el medio de pago {{ vale.name }}.</p>
+          } @else {
+            @for (p of catalog.paymentOptions; track p.code) {
+              <div class="opt" [class.sel]="paymentCode() === p.code" (click)="paymentCode.set(p.code)">
+                <div class="ic"><ion-icon [name]="p.icon"></ion-icon></div>
+                <span>{{ p.name }}</span>
+              </div>
+            }
+          }
+        }
+
+        <p class="copies">Copias generadas: {{ copies() }}</p>
+
+        @if (copies() === 0 && !done()) {
+          @if (printRequired()) {
+            <p class="hint">Por la restricción del cliente, esta venta se debe imprimir.</p>
+          } @else {
+            <div class="switch">
+              <span>Imprimir esta venta</span>
+              <ion-toggle [checked]="print()" (ionChange)="print.set($event.detail.checked)"></ion-toggle>
+            </div>
+          }
+          <ion-button class="btn-next" [disabled]="emitting()" (click)="finishPrint()">
+            @if (emitting()) {
+              <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>&nbsp;Emitiendo factura…
+            } @else {
+              {{ print() ? 'Imprimir' : 'Finalizar sin imprimir' }}
+            }
+          </ion-button>
+        } @else {
+          <div class="two-cols">
+            <ion-button class="btn-option" (click)="printCopy()">Imprimir copia</ion-button>
+            <ion-button class="btn-option" [disabled]="charging()" (click)="finish()">Finalizar venta</ion-button>
+          </div>
+          @if (canPayWithCard()) {
+            <div class="card-pay">
+              <h5>Pago con datáfono</h5>
+              @if (cardBalance() > 0) {
+                <p>Escribe el valor que vas a cobrar con tarjeta o Bre-B. Máximo: {{ cardBalance() | cop }}</p>
+                <input class="plain-input" placeholder="Valor a cobrar" inputmode="numeric" aria-label="Valor a cobrar con tarjeta"
+                       [value]="cardAmount()" (input)="cardAmount.set($any($event.target).value)" [disabled]="charging()">
+                <ion-button class="btn-option" [disabled]="charging()" (click)="payWithCard()">
+                  @if (charging()) {
+                    <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>&nbsp;Cobrando…
+                  } @else {
+                    Activar datáfono
+                  }
+                </ion-button>
+                <ion-button class="btn-option" [disabled]="charging()" (click)="payWithCard('qr')">Pagar con Bre-B (QR)</ion-button>
+              } @else {
+                <p>Venta cobrada completa por datáfono.</p>
+              }
+            </div>
+          }
+        }
+      }
+    </div>
+  </section>
+</ion-content>
+
+<!-- Una fila de cliente: el que se toca queda elegido -->
+<ng-template #row let-c>
+  <div class="client" [class.sel]="selectedClient().nit === c.nit" (click)="selectedClient.set(c)">
+    <strong>{{ c.name }}</strong>
+    <p>Nit/CC: {{ c.nit }}@if (c.pending) { · Sin subir al servidor }</p>
+  </div>
+</ng-template>

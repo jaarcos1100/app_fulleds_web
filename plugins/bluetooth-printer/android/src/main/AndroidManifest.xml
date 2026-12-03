@@ -1,0 +1,14 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      Bluetooth clásico con impresoras YA emparejadas en los ajustes de Android: no se buscan dispositivos, así que no hace
+      falta BLUETOOTH_SCAN ni la ubicación.
+      - Android 11 o menor: BLUETOOTH (y BLUETOOTH_ADMIN para cancelar la búsqueda antes de conectar), sin pedirlos al usuario.
+      - Android 12 o mayor: BLUETOOTH_CONNECT, que se pide en tiempo de ejecución la primera vez.
+    -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+</manifest>

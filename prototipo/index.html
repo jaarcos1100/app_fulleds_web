@@ -1,0 +1,1943 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Full EDS Isleros - Offline</title>
+    <style>
+      @font-face {
+        font-family: "Bauhaus-Medium";
+        src: url(assets/fonts/itc-bauhaus-medium.otf);
+      }
+      @font-face {
+        font-family: "Roboto";
+        src: url(assets/fonts/Roboto-Light.ttf);
+        font-weight: 300;
+      }
+
+      :root {
+        --blue: #1b74a0;
+        --text-blue: #1e7ba3;
+        --mint: #41ffc7;
+        --btn-green: #3ae6c0;
+        --green: #23c5a1;
+        --green-soft: #2dd36f;
+        --violet: #6370ff;
+        --danger: #eb445a;
+        --warning: #ffc409;
+        --fab: #2597aa;
+        --gasoline: #bd27d4;
+        --diesel: #b5d62e;
+        --urea: #043cff;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html,
+      body {
+        min-height: 100%;
+      }
+      body {
+        font-family: "Roboto", "Segoe UI", system-ui, sans-serif;
+        color: #fff;
+        background: #2bb8b0 url(assets/background/main_background_tablet.png)
+          center / 100% auto no-repeat fixed;
+        overflow-x: hidden;
+      }
+      @media (max-width: 680px) {
+        body {
+          background-image: url(assets/background/main_background.png);
+          background-size: cover;
+        }
+      }
+      button {
+        font-family: inherit;
+      }
+      .hidden {
+        display: none !important;
+      }
+
+      /* ---- estado de conexión (nuevo en versión offline) ---- */
+      .statusbar {
+        position: fixed;
+        top: 8px;
+        left: 8px;
+        z-index: 30;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 10px;
+        border-radius: 50px;
+        font-size: 12px;
+        background: rgba(0, 0, 0, 0.28);
+        border: 0;
+        color: #fff;
+        cursor: pointer;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--green-soft);
+      }
+      .offline .dot {
+        background: var(--warning);
+      }
+      .pill.sync {
+        background: var(--violet);
+      }
+
+      /* ---- fab menu (toolbar-custom) ---- */
+      .fab-wrap {
+        position: fixed;
+        top: 10px;
+        right: 10px;
+        z-index: 25;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+      .fab {
+        width: 56px;
+        height: 56px;
+        border-radius: 15px;
+        border: 0;
+        background: var(--fab);
+        color: #fff;
+        box-shadow:
+          0 1px 2px rgba(0, 0, 0, 0.3),
+          0 1px 3px 1px rgba(0, 0, 0, 0.15);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        font-size: 22px;
+      }
+      .fab.mini {
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
+      }
+      .fab:active {
+        background: var(--blue);
+      }
+      .fab-wrap.island-ctx .nav-only {
+        display: none;
+      }
+
+      /* ---- layout ---- */
+      .screen {
+        display: none;
+        min-height: 100vh;
+        padding: 64px 14px 40px;
+      }
+      .screen.active {
+        display: block;
+      }
+      .screen.active.center {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+      .wrap {
+        width: 100%;
+        max-width: 420px;
+        margin: 0 auto;
+      }
+      .logo {
+        width: 350px;
+        height: 350px;
+        max-width: 70vw;
+        max-height: 70vw;
+        background: url(assets/logo_white.png) center / contain no-repeat;
+        margin: 0 auto;
+      }
+      @media (max-width: 680px) {
+        .logo {
+          width: 180px;
+          height: 180px;
+        }
+      }
+      .logo.small {
+        width: 150px;
+        height: 110px;
+      }
+      h1 {
+        font-weight: 300;
+        font-size: 26px;
+        margin: 8px 0;
+      }
+      h2 {
+        font-weight: 100;
+        font-size: 23px;
+        margin: 8px 0 20px;
+      }
+      @media (max-width: 680px) {
+        h2 {
+          font-size: 19px;
+        }
+      }
+
+      .field {
+        position: relative;
+        margin-bottom: 14px;
+        text-align: left;
+      }
+      .field input,
+      .field select {
+        width: 100%;
+        height: 3em;
+        padding: 0 20px;
+        font-size: 17px;
+        border: 0;
+        border-radius: 20px;
+        background: #fff;
+        color: #222;
+        outline: none;
+        font-family: inherit;
+      }
+      .field input:focus,
+      .field select:focus {
+        box-shadow: 0 0 0 3px rgba(65, 255, 199, 0.7);
+      }
+      .field input.invalid {
+        box-shadow: 0 0 0 3px var(--danger);
+      }
+      .field .toggle {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        border: 0;
+        background: none;
+        color: var(--blue);
+        cursor: pointer;
+      }
+      .field-err {
+        color: #fff;
+        background: var(--danger);
+        border-radius: 10px;
+        padding: 4px 10px;
+        font-size: 13px;
+        margin: -8px 0 12px;
+        text-align: left;
+      }
+      .error {
+        color: #fff;
+        background: var(--danger);
+        border-radius: 10px;
+        padding: 8px 12px;
+        margin-bottom: 14px;
+        font-size: 15px;
+      }
+
+      .main-button {
+        background: var(--mint);
+        color: var(--text-blue);
+        border: 0;
+        cursor: pointer;
+        border-radius: 50px;
+        min-width: 12em;
+        height: 2.4em;
+        padding: 0 28px;
+        font-size: 18px;
+        text-transform: uppercase;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      }
+      .main-button:active {
+        transform: scale(0.98);
+      }
+      .main-button:disabled {
+        opacity: 0.5;
+      }
+      .btn-next {
+        background: var(--btn-green);
+        color: #1b73a0;
+        border: 0;
+        border-radius: 10px;
+        width: 100%;
+        height: 44px;
+        font-size: 14px;
+        text-transform: uppercase;
+        cursor: pointer;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+      }
+      .btn-option {
+        background: var(--btn-green);
+        color: #1b73a0;
+        border: 0;
+        border-radius: 10px;
+        width: 100%;
+        height: 44px;
+        font-size: 14px;
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+      .link-button {
+        background: transparent;
+        border: 2px solid #fff;
+        color: #fff;
+        border-radius: 50px;
+        min-width: 12em;
+        height: 2.4em;
+        padding: 0 28px;
+        margin-top: 14px;
+        cursor: pointer;
+        font-size: 16px;
+        text-transform: uppercase;
+      }
+      .link-button:active {
+        background: rgba(255, 255, 255, 0.2);
+      }
+      .hint {
+        font-size: 13px;
+        opacity: 0.85;
+        margin-top: 14px;
+      }
+      .back-row {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: #fff;
+        background: none;
+        border: 0;
+        font-size: 18px;
+        cursor: pointer;
+        z-index: 20;
+        padding: 6px;
+        margin-top: 30px;
+      }
+
+      /* ---- isla ---- */
+      .islands {
+        display: grid;
+        gap: 12px;
+      }
+      .island {
+        background: #fff;
+        color: var(--blue);
+        border: 0;
+        border-radius: 20px;
+        padding: 16px;
+        font-size: 22px;
+        font-family: "Bauhaus-Medium", inherit;
+        cursor: pointer;
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+      }
+      .island small {
+        display: block;
+        font-family: "Roboto", sans-serif;
+        font-size: 13px;
+        color: #666;
+        margin-top: 4px;
+      }
+
+      /* ---- lobby (menú original: lista de tarjetas) ---- */
+      .menu {
+        display: grid;
+        grid-template-columns: repeat(2, 10em);
+        gap: 22px;
+        justify-content: center;
+        margin-top: 18px;
+      }
+      .option-menu {
+        background: #fff;
+        color: #1b73a0;
+        border: 0;
+        border-radius: 20px;
+        height: 12em;
+        width: 10em;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        cursor: pointer;
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+      }
+      .option-menu img {
+        width: 90px;
+        height: 90px;
+        object-fit: contain;
+      }
+      .option-menu span {
+        font-size: 18px;
+        padding: 0 8px;
+      }
+      @media (max-width: 700px) {
+        .menu {
+          grid-template-columns: 1fr;
+          width: 88vw;
+          max-width: 380px;
+          gap: 28px;
+          margin: 28px auto 0;
+        }
+        .option-menu {
+          width: 100%;
+          height: 88px;
+          flex-direction: row;
+          justify-content: flex-start;
+          gap: 14px;
+          padding: 0 12px;
+          border-radius: 4px;
+          box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+        }
+        .option-menu img {
+          width: 50px;
+          height: 50px;
+        }
+        .option-menu span {
+          font-size: 17px;
+          text-align: left;
+        }
+      }
+      .user-chip {
+        margin-top: 20px;
+        font-size: 13px;
+        opacity: 0.95;
+      }
+
+      /* ---- surtidores ---- */
+      .fuel-row {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        margin: 26px 0 18px;
+      }
+      .infographic {
+        background: #fff;
+        border-radius: 20px;
+        width: 140px;
+        height: 130px;
+        padding: 20px 8px;
+        text-align: center;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      }
+      .infographic .ico {
+        width: 45px;
+        height: 55px;
+        margin: 0 auto 14px;
+        background: no-repeat center / 100% auto;
+      }
+      .infographic span {
+        font-size: 18px;
+      }
+      @media (max-width: 700px) {
+        .infographic {
+          width: 25vw;
+          height: 25vw;
+          border-radius: 5px;
+          padding: 10px 4px;
+        }
+        .infographic .ico {
+          margin-bottom: 4px;
+          width: 8vw;
+          height: 10vw;
+        }
+        .infographic span {
+          font-size: 3.2vw;
+        }
+      }
+      .pump {
+        text-align: center;
+        margin: 0 auto 20px;
+        width: 100%;
+        max-width: 440px;
+      }
+      .pump h3 {
+        font-weight: 300;
+        font-size: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin-bottom: 10px;
+      }
+      .pump h3 img {
+        width: 40px;
+      }
+      .sides {
+        display: flex;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        border-radius: 20px;
+        overflow: hidden;
+      }
+      .side {
+        padding: 14px 4px 0;
+        flex: 1 1 0;
+        min-width: 0;
+      }
+      .side.one {
+        background: var(--green);
+      }
+      .side.two {
+        background: var(--blue);
+      }
+      .side h4 {
+        font-weight: 300;
+        font-size: 20px;
+        margin-bottom: 12px;
+      }
+      .hose {
+        background: #fff;
+        border-radius: 18px;
+        margin: 0 6px 16px;
+        padding: 12px 18px;
+        min-height: 100px;
+        text-align: left;
+        cursor: pointer;
+        box-shadow: 0 8px 14px rgba(0, 0, 0, 0.22);
+      }
+      .hose.busy {
+        opacity: 0.85;
+        outline: 3px solid var(--warning);
+      }
+      .hose .top {
+        display: flex;
+        align-items: baseline;
+        gap: 4px;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      .hose b {
+        font-size: 24px;
+        font-weight: 400;
+        line-height: 1.2;
+      }
+      .hose .nm {
+        font-size: 10px;
+        text-transform: uppercase;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .hose small {
+        display: block;
+        font-size: 10px;
+        margin-top: 4px;
+        font-weight: 300;
+      }
+
+      /* ---- cards genéricas / formularios ---- */
+      .card {
+        background: #fff;
+        color: #1b73a0;
+        border-radius: 10px;
+        padding: 14px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      }
+      .card-hist {
+        background: #fff;
+        color: #222;
+        border-radius: 10px;
+        margin-bottom: 14px;
+        padding: 12px 10px 14px;
+        text-align: center;
+        position: relative;
+      }
+      .card-hist .n {
+        position: absolute;
+        left: 14px;
+        top: 6px;
+        font-size: 34px;
+        color: var(--blue);
+      }
+      .card-hist h5 {
+        font-weight: 400;
+        font-size: 16px;
+        margin: 6px 0;
+      }
+      .tabs {
+        display: flex;
+        gap: 10px;
+        max-width: 420px;
+        margin: 0 auto 14px;
+      }
+      .tab {
+        flex: 1;
+        height: 56px;
+        border: 0;
+        border-radius: 5px;
+        background: #fff;
+        color: #222;
+        font-size: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        cursor: pointer;
+      }
+      .tab.sel {
+        background: var(--blue);
+        color: #fff;
+      }
+      .tab img {
+        width: 20px;
+      }
+      .tab.sel img {
+        filter: brightness(0) invert(1);
+      }
+      .empty {
+        text-align: center;
+        color: #0a4a68;
+        font-size: 19px;
+        margin-top: 30px;
+      }
+
+      .toggle-group {
+        display: flex;
+        justify-content: center;
+        margin: 10px 0 16px;
+        background: #fff;
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .tg {
+        flex: 1;
+        border: 0;
+        background: #fff;
+        color: #333;
+        padding: 8px 14px;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .tg.sel {
+        background: #d6f3ee;
+        box-shadow: inset 0 -4px 0 var(--green);
+      }
+      .tg i {
+        width: 45px;
+        height: 55px;
+        background: no-repeat center / 100% auto;
+        display: block;
+      }
+      .tg span {
+        font-size: 18px;
+      }
+      .money-big {
+        font-size: 26px;
+        margin: 4px 0 8px;
+      }
+      .quick {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin: 4px 0 14px;
+      }
+      .quick button {
+        background: var(--blue);
+        color: #fff;
+        border: 0;
+        border-radius: 6px;
+        padding: 10px 0;
+        font-size: 14px;
+        cursor: pointer;
+      }
+
+      .row-info {
+        margin: 6px 0;
+        font-size: 19px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .row-info .refresh {
+        background: var(--fab);
+        border: 0;
+        border-radius: 12px;
+        color: #fff;
+        width: 40px;
+        height: 40px;
+        font-size: 20px;
+        cursor: pointer;
+      }
+      .co-item {
+        background: lightskyblue;
+        color: #123;
+        border-radius: 6px;
+        padding: 10px 14px;
+        margin: 6px 0;
+        font-size: 14px;
+        text-align: left;
+      }
+
+      /* ---- facturación ---- */
+      .step {
+        max-width: 600px;
+        margin: 0 auto;
+      }
+      .step-head {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin: 10px 0 14px;
+      }
+      .circle {
+        border: 3px solid #fff;
+        border-radius: 50%;
+        width: 70px;
+        height: 70px;
+        display: grid;
+        place-items: center;
+        font-size: 16px;
+        flex: none;
+      }
+      .step-head h4 {
+        font-size: 19px;
+        font-weight: bold;
+        color: #fff;
+      }
+      .client {
+        background: #fff;
+        color: #1b73a0;
+        border-radius: 8px;
+        padding: 14px;
+        margin: 8px 0;
+        opacity: 0.7;
+        cursor: pointer;
+        font-size: 13px;
+        text-align: left;
+      }
+      .client.sel {
+        opacity: 1;
+        outline: 3px solid var(--mint);
+      }
+      .client.new {
+        text-align: center;
+        opacity: 1;
+      }
+      .opt {
+        background: #fff;
+        color: #1b73a0;
+        border-radius: 8px;
+        padding: 10px;
+        margin: 10px 0;
+        opacity: 0.7;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        height: 60px;
+        font-size: 16px;
+        text-align: left;
+      }
+      .opt.sel {
+        opacity: 1;
+        outline: 3px solid var(--mint);
+      }
+      .opt .ic {
+        width: 40px;
+        font-size: 26px;
+        text-align: center;
+      }
+      .switch {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 12px 0;
+        font-size: 15px;
+      }
+      .switch input {
+        width: 46px;
+        height: 24px;
+        accent-color: var(--mint);
+      }
+      .plain-input {
+        width: 100%;
+        height: 46px;
+        border: 0;
+        border-radius: 6px;
+        padding: 0 14px;
+        font-size: 15px;
+        background: #fff;
+        color: #222;
+        margin: 8px 0;
+      }
+
+      /* ---- canastilla ---- */
+      .search {
+        display: flex;
+        background: #fff;
+        border-radius: 10px;
+        align-items: center;
+        padding: 0 12px;
+        margin-bottom: 12px;
+      }
+      .search input {
+        flex: 1;
+        height: 44px;
+        border: 0;
+        outline: none;
+        font-size: 15px;
+        background: none;
+        color: #222;
+      }
+      .search img {
+        width: 24px;
+      }
+      .prod-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 8px;
+      }
+      .prod {
+        background: #fff;
+        color: var(--blue);
+        border-radius: 10px;
+        padding: 10px 6px 14px;
+        text-align: center;
+        cursor: pointer;
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+      }
+      .prod .pi {
+        width: 35px;
+        height: 35px;
+        margin: 4px auto 6px;
+        background: var(--blue);
+        -webkit-mask: var(--m) no-repeat center;
+        mask: var(--m) no-repeat center;
+      }
+      .prod .nm {
+        font-size: 14px;
+        min-height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .prod .pr {
+        margin-top: 6px;
+        background: var(--blue);
+        color: #fff;
+        border-radius: 50px;
+        padding: 3px 0;
+        font-size: 14px;
+      }
+      .cart {
+        background: #fff;
+        color: #333;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-top: 16px;
+      }
+      .cart-head {
+        background: var(--blue);
+        color: #fff;
+        text-align: center;
+        padding: 14px;
+        font-size: 16px;
+      }
+      .cart-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px;
+        border-top: 2px solid #eee;
+        font-size: 14px;
+      }
+      .cart-item .nm {
+        flex: 1;
+      }
+      .round {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        border: 0;
+        background: var(--blue);
+        color: #fff;
+        cursor: pointer;
+        font-size: 18px;
+      }
+      .totals {
+        padding: 10px 14px 14px;
+      }
+      .totals .t {
+        display: flex;
+        justify-content: space-between;
+        margin: 5px 0;
+        font-size: 15px;
+      }
+      .totals .t.b {
+        color: var(--blue);
+        font-weight: bold;
+        font-size: 17px;
+      }
+
+      /* ---- overlays/modales ---- */
+      .modal {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        overflow-y: auto;
+        background: #2bb8b0 url(assets/background/main_background_tablet.png)
+          center / 100% auto no-repeat fixed;
+        padding: 70px 16px 40px;
+      }
+      @media (max-width: 680px) {
+        .modal {
+          background-image: url(assets/background/main_background.png);
+          background-size: cover;
+        }
+      }
+      .modal-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 52px;
+        background: #277aa2;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 14px;
+        font-size: 18px;
+        z-index: 41;
+        cursor: pointer;
+      }
+      .modal {
+        display: flex;
+      }
+      .modal .inner {
+        width: 100%;
+        max-width: 360px;
+        margin: auto;
+        text-align: center;
+      }
+      .modal h1 {
+        font-size: 22px;
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%) translateY(120px);
+        background: rgba(0, 0, 0, 0.82);
+        color: #fff;
+        padding: 12px 22px;
+        border-radius: 50px;
+        font-size: 15px;
+        transition: transform 0.25s;
+        z-index: 60;
+        max-width: 90vw;
+        text-align: center;
+      }
+      .toast.show {
+        transform: translateX(-50%) translateY(0);
+      }
+      .toast.err {
+        background: var(--danger);
+      }
+      .badge {
+        font-size: 11px;
+        padding: 2px 9px;
+        border-radius: 50px;
+        color: #fff;
+        vertical-align: middle;
+      }
+      .badge.pending {
+        background: var(--warning);
+        color: #000;
+      }
+      .badge.synced {
+        background: var(--green-soft);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="statusbar" id="statusbar">
+      <button
+        class="pill"
+        id="netToggle"
+        title="Simular conexión / desconexión (solo prototipo)"
+      >
+        <span class="dot"></span><span id="netLabel">En línea</span>
+      </button>
+      <button class="pill sync hidden" id="syncBtn"></button>
+    </div>
+
+    <!-- menú flotante (toolbar-custom) -->
+    <div class="fab-wrap hidden" id="fab">
+      <button class="fab" id="fabMain" aria-label="Menú">☰</button>
+      <div
+        id="fabList"
+        class="hidden"
+        style="
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          align-items: center;
+        "
+      >
+        <button class="fab mini nav-only" data-nav="lobby" title="Inicio">
+          ⌂
+        </button>
+        <button class="fab mini nav-only" data-nav="tankers" title="Tanqueos">
+          ⛽
+        </button>
+        <button class="fab mini nav-only" data-nav="pos" title="Canastilla">
+          🛒
+        </button>
+        <button class="fab mini nav-only" data-nav="history" title="Histórico">
+          📰
+        </button>
+        <button class="fab mini" data-nav="help" title="Ayuda">?</button>
+        <button class="fab mini" data-nav="exit" title="Salir">⏻</button>
+      </div>
+    </div>
+
+    <div id="app"></div>
+    <div id="modal"></div>
+    <div class="toast" id="toast"></div>
+
+    <script>
+      (() => {
+        "use strict";
+        const $ = (id) => document.getElementById(id);
+        const money = (n) => "$" + Math.round(n).toLocaleString("es-CO");
+        const store = {
+          get(k, d) {
+            try {
+              const v = localStorage.getItem(k);
+              return v ? JSON.parse(v) : d;
+            } catch {
+              return d;
+            }
+          },
+          set(k, v) {
+            try {
+              localStorage.setItem(k, JSON.stringify(v));
+            } catch {}
+          },
+          del(k) {
+            try {
+              localStorage.removeItem(k);
+            } catch {}
+          },
+        };
+
+        /* ================= Datos de ejemplo (en producción vienen del caché local sincronizado) ================= */
+        const PRODUCTS = {
+          gasolina: {
+            name: "GASOLINA",
+            color: "#bd27d4",
+            price: 15200,
+            img: "gasoline.png",
+          },
+          diesel: {
+            name: "DIESEL",
+            color: "#b5d62e",
+            price: 11800,
+            img: "diesel.png",
+          },
+          urea: {
+            name: "UREA",
+            color: "#043cff",
+            price: 9500,
+            img: "urea.png",
+          },
+        };
+        const H = (id, p) => ({ id, product: p });
+        const ISLANDS = [
+          {
+            id: 1,
+            name: "Isla 1",
+            info: "4 mangueras · 1 surtidor",
+            pumps: [
+              {
+                id: 100,
+                sides: [
+                  [H(121, "diesel"), H(122, "gasolina")],
+                  [H(124, "diesel"), H(123, "gasolina")],
+                ],
+              },
+            ],
+          },
+          {
+            id: 2,
+            name: "Isla 2",
+            info: "4 mangueras · 2 surtidores",
+            pumps: [
+              { id: 200, sides: [[H(211, "gasolina")], [H(212, "gasolina")]] },
+              { id: 300, sides: [[H(311, "diesel")], [H(312, "urea")]] },
+            ],
+          },
+          {
+            id: 3,
+            name: "Isla 3",
+            info: "2 mangueras · 1 surtidor",
+            pumps: [{ id: 400, sides: [[H(411, "diesel")], [H(412, "urea")]] }],
+          },
+        ];
+        const BASKET = [
+          ["Agua 600ml", 2500],
+          ["Gaseosa 400ml", 3500],
+          ["Aceite 20W50", 28000],
+          ["Aditivo gasolina", 22000],
+          ["Papas fritas", 3000],
+          ["Galletas", 2000],
+          ["Café", 3000],
+          ["Limpiaparabrisas", 12000],
+          ["Refrigerante 1.5L", 6500],
+          ["Energizante", 5500],
+          ["Agua destilada", 7000],
+          ["Ambientador", 9000],
+        ].map(([name, price], i) => ({ id: i + 1, name, price, tax: 0.19 }));
+        const CLIENTS = [
+          { nit: "222222222222", name: "CONSUMIDOR FINAL" },
+          { nit: "900123456", name: "TRANSPORTES EL RAPIDO SAS" },
+          { nit: "800987654", name: "LOGISTICA DEL CARIBE LTDA" },
+        ];
+        const SALE_TYPES = [
+          { code: "pos", name: "POS", ic: "🧾" },
+          { code: "fe", name: "FACTURA ELECTRÓNICA", ic: "☁" },
+          { code: "cupo", name: "CUPO", ic: "▣" },
+        ];
+        const PAYMENTS = [
+          { code: 10, name: "Efectivo", ic: "💵" },
+          { code: 48, name: "Tarjeta Crédito", ic: "💳" },
+          { code: 49, name: "Tarjeta Débito", ic: "💳" },
+          { code: 30, name: "Transferencia credito", ic: "📱" },
+          { code: 20, name: "Cheque", ic: "📰" },
+        ];
+
+        /* ================= Estado ================= */
+        const state = {
+          online: true,
+          session: store.get("session", null),
+          island: store.get("island", null),
+          sales: store.get("sales", []), // outbox: ventas (combustible y canastilla)
+          view: "login",
+          fuelOpen: store.get("fuelOpen", {}), // hoseId -> venta abierta por facturar
+          cart: [],
+          basketFilter: "",
+          hist: "fuel",
+          inv: null,
+        };
+        const save = () => {
+          store.set("sales", state.sales);
+          store.set("fuelOpen", state.fuelOpen);
+        };
+        const pending = () =>
+          state.sales.filter((s) => s.status === "done" && !s.synced).length;
+
+        function toast(msg, err) {
+          const t = $("toast");
+          t.textContent = msg;
+          t.classList.toggle("err", !!err);
+          t.classList.add("show");
+          clearTimeout(toast._t);
+          toast._t = setTimeout(() => t.classList.remove("show"), 2600);
+        }
+
+        /* ================= Navegación ================= */
+        const VIEWS = {
+          login,
+          island,
+          lobby,
+          tankers,
+          info,
+          invoice,
+          pos,
+          history,
+        };
+        function go(v) {
+          state.view = v;
+          closeModal();
+          render();
+          window.scrollTo(0, 0);
+        }
+        function render() {
+          if (!state.session) state.view = "login";
+          else if (!state.island) state.view = "island";
+          else if (state.view === "login" || state.view === "island")
+            state.view = "lobby";
+          $("app").innerHTML = VIEWS[state.view]();
+          $("fab").classList.toggle("hidden", state.view === "login");
+          $("fab").classList.toggle(
+            "island-ctx",
+            ["island", "lobby"].includes(state.view),
+          );
+          $("fabList").classList.add("hidden");
+          $("fabMain").textContent = "☰";
+          VIEWS[state.view].bind && VIEWS[state.view].bind();
+          renderStatus();
+        }
+        function renderStatus() {
+          $("statusbar").classList.toggle("offline", !state.online);
+          $("netLabel").textContent = state.online
+            ? "En línea"
+            : "Sin conexión";
+          const n = pending();
+          $("syncBtn").classList.toggle("hidden", n === 0);
+          if (!syncing)
+            $("syncBtn").textContent =
+              "⟳ " + n + " pendiente" + (n === 1 ? "" : "s");
+        }
+        $("fabMain").onclick = () => {
+          const l = $("fabList");
+          l.classList.toggle("hidden");
+          $("fabMain").textContent = l.classList.contains("hidden")
+            ? "☰"
+            : "✕";
+        };
+        document.querySelectorAll("[data-nav]").forEach(
+          (b) =>
+            (b.onclick = () => {
+              const d = b.dataset.nav;
+              if (d === "exit") return openExit();
+              if (d === "help") return openHelp();
+              go(d === "lobby" ? "lobby" : d);
+            }),
+        );
+
+        /* ================= 1. Login ================= */
+        async function hash(s) {
+          const b = new TextEncoder().encode(s);
+          const h = await crypto.subtle.digest("SHA-256", b);
+          return [...new Uint8Array(h)]
+            .map((x) => x.toString(16).padStart(2, "0"))
+            .join("");
+        }
+        const validEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+        function login() {
+          return `<section class="screen active center"><div class="wrap">
+      <div class="logo"></div>
+      <h2>Ingresa con tu correo y contraseña</h2>
+      <form id="loginForm" novalidate>
+        <div class="field"><input id="email" type="email" placeholder="Correo electrónico" autocomplete="username" inputmode="email"></div>
+        <div class="field"><input id="password" type="password" placeholder="Contraseña" autocomplete="current-password"><button type="button" class="toggle" id="togglePass">Ver</button></div>
+        <div class="error hidden" id="loginError"></div>
+        <button class="main-button" type="submit">Continuar</button>
+      </form>
+      <p class="hint">Prototipo: cualquier correo válido y contraseña de 6+ caracteres. Ej: <b>islero@fullcolombia.com</b> / <b>123456</b></p>
+    </div></section>`;
+        }
+        login.bind = () => {
+          $("togglePass").onclick = () => {
+            const p = $("password");
+            const h = p.type === "password";
+            p.type = h ? "text" : "password";
+            $("togglePass").textContent = h ? "Ocultar" : "Ver";
+          };
+          const showErr = (m) => {
+            const e = $("loginError");
+            e.textContent = m;
+            e.classList.remove("hidden");
+          };
+          $("loginForm").addEventListener("submit", async (ev) => {
+            ev.preventDefault();
+            const email = $("email").value.trim().toLowerCase(),
+              pass = $("password").value;
+            $("loginError").classList.add("hidden");
+            $("email").classList.toggle("invalid", !validEmail(email));
+            $("password").classList.toggle("invalid", pass.length < 6);
+            if (!validEmail(email)) return showErr("Ingresa un correo válido.");
+            if (pass.length < 6)
+              return showErr("La contraseña debe tener al menos 6 caracteres.");
+            const creds = store.get("cachedCreds", {}),
+              h = await hash(email + ":" + pass);
+            if (state.online) {
+              await new Promise((r) => setTimeout(r, 400));
+              creds[email] = h;
+              store.set("cachedCreds", creds);
+              start(email, "token-" + Date.now());
+            } else if (creds[email] === h) {
+              start(email, "offline-token");
+              toast("Sesión iniciada sin conexión (credenciales en caché)");
+            } else if (creds[email]) showErr("Contraseña incorrecta.");
+            else
+              showErr(
+                "Sin conexión: este usuario nunca ha iniciado sesión en este dispositivo.",
+              );
+          });
+        };
+        function start(email, token) {
+          const name = email
+            .split("@")[0]
+            .replace(/[._]/g, " ")
+            .replace(/\b\w/g, (c) => c.toUpperCase());
+          state.session = { email, name, token };
+          store.set("session", state.session);
+          go("island");
+        }
+        function logout() {
+          state.session = null;
+          state.island = null;
+          store.del("session");
+          store.del("island");
+          go("login");
+        }
+
+        /* ================= 2. Elegir isla ================= */
+        function island() {
+          return `<section class="screen active center"><div class="wrap">
+      <div class="logo"></div>
+      <h2>Selecciona la isla donde vas a trabajar</h2>
+      <div class="islands">${ISLANDS.map((i) => `<button class="island" data-id="${i.id}">${i.name}<small>${i.info}</small></button>`).join("")}</div>
+    </div></section>`;
+        }
+        island.bind = () => {
+          document.querySelectorAll(".island").forEach(
+            (b) =>
+              (b.onclick = () => {
+                state.island = ISLANDS.find((i) => i.id == b.dataset.id);
+                store.set("island", state.island);
+                go("lobby");
+              }),
+          );
+        };
+
+        /* ================= 3. Lobby (mismo menú que la original, sin "Resumen de Cantidades") ================= */
+        const MENU = [
+          ["tankers", "Tanqueos", "tankers.svg"],
+          ["history", "Histórico de Tanqueos", "history.svg"],
+          ["pos", "Canastilla", "pos.svg"],
+        ];
+        function lobby() {
+          return `<section class="screen active center"><div class="wrap" style="max-width:none">
+      <div class="logo small"></div>
+      <div class="menu">${MENU.map(([k, n, i]) => `<button class="option-menu" data-go="${k}"><img src="assets/menu/${i}" alt=""><span>${n}</span></button>`).join("")}</div>
+      <p class="user-chip">${state.island.name} · ${state.session.name}</p>
+    </div></section>`;
+        }
+        lobby.bind = () => {
+          document
+            .querySelectorAll("[data-go]")
+            .forEach((b) => (b.onclick = () => go(b.dataset.go)));
+        };
+
+        /* ================= 4. Tanqueos (surtidores / mangueras) ================= */
+        function tankers() {
+          const fuel = (k, label) =>
+            `<div class="infographic"><div class="ico" style="background-image:url(assets/fuel/${PRODUCTS[k].img})"></div><span style="color:${PRODUCTS[k].color}">${label}</span></div>`;
+          const hose = (h) => {
+            const p = PRODUCTS[h.product],
+              open = state.fuelOpen[h.id];
+            return `<div class="hose ${open ? "busy" : ""}" data-hose="${h.id}" style="color:${p.color}">
+        <div class="top"><b>${h.id}</b><span class="nm">${p.name}</span></div><small>${open ? "Venta por facturar" : "Disponible"}</small></div>`;
+          };
+          return `<section class="screen active" style="padding-top:78px">
+      <div class="fuel-row">${fuel("gasolina", "Gasolina")}${fuel("diesel", "Diesel")}${fuel("urea", "Urea")}</div>
+      ${state.island.pumps
+        .map(
+          (p) => `<div class="pump">
+        <h3><img src="assets/summary/pump.svg" alt="">Surtidor ${p.id}</h3>
+        <div class="sides">
+          <div class="side one"><h4>Lado 1</h4>${p.sides[0].map(hose).join("")}</div>
+          <div class="side two"><h4>Lado 2</h4>${(p.sides[1] || []).map(hose).join("")}</div>
+        </div></div>`,
+        )
+        .join("")}
+    </section>`;
+        }
+        tankers.bind = () =>
+          document.querySelectorAll("[data-hose]").forEach(
+            (el) =>
+              (el.onclick = () => {
+                const id = +el.dataset.hose;
+                if (state.fuelOpen[id]) {
+                  state.currentSale = state.fuelOpen[id];
+                  return go("info");
+                }
+                const h = state.island.pumps
+                  .flatMap((p) => p.sides.flat())
+                  .find((x) => x.id === id);
+                openAuthorize(h);
+              }),
+          );
+
+        /* ---- Modal "Carga": placa + modo (Full / Dinero / Volumen) ---- */
+        function modal(title, body, onBack) {
+          $("modal").innerHTML =
+            `<div class="modal-bar" id="mBack"><span>←</span><span>${title}</span></div><div class="modal"><div class="inner">${body}</div></div>`;
+          $("mBack").onclick = () => {
+            onBack ? onBack() : closeModal();
+          };
+        }
+        const closeModal = () => {
+          $("modal").innerHTML = "";
+        };
+
+        function openAuthorize(hose) {
+          let mode = "";
+          const p = PRODUCTS[hose.product];
+          modal(
+            "Carga",
+            `
+      <h1>Consultar cupo por documento o nombre</h1>
+      <div class="field" style="margin-top:14px"><input id="doc" placeholder="Documento o nombre" list="cl"><datalist id="cl">${CLIENTS.map((c) => `<option value="${c.nit}">${c.name}</option>`).join("")}</datalist></div>
+      <h1>Ingresa la placa del vehículo</h1>
+      <div class="field" style="margin-top:14px"><input id="plate" placeholder="Placa" maxlength="6" style="text-transform:uppercase"></div>
+      <div class="field-err hidden" id="plateErr">La placa debe tener 6 dígitos</div>
+      <div class="toggle-group" id="modes">
+        <button class="tg" data-m="0"><i style="background-image:url(assets/choose-plaque/full.png)"></i><span>Full</span></button>
+        <button class="tg" data-m="1"><i style="background-image:url(assets/choose-plaque/signo-de-dolar.png)"></i><span>Dinero</span></button>
+        <button class="tg" data-m="2"><i style="background-image:url(assets/choose-plaque/combustible.png)"></i><span>Volumen</span></button>
+      </div>
+      <div class="field-err hidden" id="modeErr">Debes seleccionar el modo</div>
+      <div id="valBox"></div>
+      <button class="main-button" id="auth">Continuar</button>`,
+          );
+          const modes = $("modes");
+          modes.querySelectorAll(".tg").forEach(
+            (b) =>
+              (b.onclick = () => {
+                mode = b.dataset.m;
+                modes
+                  .querySelectorAll(".tg")
+                  .forEach((x) => x.classList.toggle("sel", x === b));
+                $("modeErr").classList.add("hidden");
+                $("valBox").innerHTML =
+                  mode === "1"
+                    ? `<div class="money-big" id="mv">$0</div><div class="field"><input id="val" type="number" inputmode="numeric" placeholder="Cantidad de dinero"></div>`
+                    : mode === "2"
+                      ? `<div class="field"><input id="val" type="number" inputmode="decimal" placeholder="Cantidad de volumen (galones)"></div>`
+                      : "";
+                const v = $("val");
+                if (v && mode === "1")
+                  v.oninput = () =>
+                    ($("mv").textContent = money(+v.value || 0));
+              }),
+          );
+          $("plate").oninput = (e) =>
+            (e.target.value = e.target.value.toUpperCase());
+          $("auth").onclick = () => {
+            const plate = $("plate").value.trim().toUpperCase();
+            let ok = true;
+            $("plateErr").classList.toggle("hidden", plate.length === 6);
+            if (plate.length !== 6) ok = false;
+            $("modeErr").classList.toggle("hidden", mode !== "");
+            if (mode === "") ok = false;
+            let total, volume;
+            const v = $("val") ? +$("val").value : 0;
+            if (mode === "1") {
+              if (!(v >= 1 && v <= 9999999)) {
+                toast(
+                  "Debe ser superior a 0 e inferior a $10.000.000 pesos",
+                  true,
+                );
+                ok = false;
+              } else {
+                total = v;
+                volume = v / p.price;
+              }
+            }
+            if (mode === "2") {
+              if (!(v > 0 && v <= 999)) {
+                toast("Debe ser superior a 0 e inferior a 1000 galones", true);
+                ok = false;
+              } else {
+                volume = v;
+                total = v * p.price;
+              }
+            }
+            if (mode === "0") {
+              volume = 8 + Math.random() * 12;
+              total = volume * p.price;
+            }
+            if (!ok) return;
+            volume = Math.round(volume * 1000) / 1000;
+            total = Math.round(total / 10) * 10;
+            const sale = {
+              id: crypto.randomUUID(),
+              type: "fuel",
+              hose: hose.id,
+              product: p.name,
+              plaque: plate,
+              price: p.price,
+              volume,
+              total,
+              status: "open",
+              synced: false,
+              at: Date.now(),
+              island: state.island.id,
+            };
+            state.sales.push(sale);
+            state.fuelOpen[hose.id] = sale.id;
+            save();
+            state.currentSale = sale.id;
+            toast("Venta autorizada en manguera " + hose.id);
+            go("info");
+          };
+        }
+        const saleById = (id) => state.sales.find((s) => s.id === id);
+
+        /* ================= 5. Resumen de la venta (info-sale) ================= */
+        function info() {
+          const s = saleById(state.currentSale);
+          if (!s) {
+            setTimeout(() => go("tankers"));
+            return "";
+          }
+          return `<section class="screen active" style="padding-top:90px"><div class="wrap" style="max-width:420px">
+      <h1 style="font-size:28px;margin-bottom:12px">RESUMEN DE LA VENTA</h1>
+      <div class="co-item">${CLIENTS[0].name} - ${CLIENTS[0].nit}</div>
+      <div class="row-info" style="margin-top:14px"><span><b>Producto: </b>${s.product}</span></div>
+      <div class="row-info"><span><b>Placa: </b>${s.plaque}</span><button class="refresh" id="chPlate" title="Cambiar placa">⟳</button></div>
+      <div class="row-info"><span><b>Valor Unitario: $ </b>${s.price.toLocaleString("es-CO")}</span></div>
+      <div class="row-info"><span><b>Cantidad: </b>${s.volume}</span></div>
+      <div class="row-info"><span><b>Valor Total: $ </b>${s.total.toLocaleString("es-CO")}</span></div>
+      <div style="margin-top:28px;text-align:center"><button class="main-button" id="goInv">Continuar</button></div>
+      <div style="text-align:center"><button class="link-button" id="backSales">Regresar a Tanqueos</button></div>
+    </div></section>`;
+        }
+        info.bind = () => {
+          $("goInv").onclick = () => startInvoice(saleById(state.currentSale));
+          $("backSales").onclick = () => go("tankers");
+          $("chPlate").onclick = () => {
+            const s = saleById(state.currentSale);
+            modal(
+              "Cambiar placa",
+              `<h1>Ingresa la placa del vehículo</h1>
+        <div class="field" style="margin-top:20px"><input id="np" placeholder="Placa" maxlength="6" value="${s.plaque}" style="text-transform:uppercase"></div>
+        <div class="field-err hidden" id="npE">La placa debe tener 6 dígitos</div>
+        <button class="main-button" id="npOk">Continuar</button>`,
+            );
+            $("npOk").onclick = () => {
+              const v = $("np").value.trim().toUpperCase();
+              if (v.length !== 6) return $("npE").classList.remove("hidden");
+              s.plaque = v;
+              save();
+              closeModal();
+              render();
+            };
+          };
+        };
+
+        /* ================= 6. Facturación (3 pasos) ================= */
+        function startInvoice(sale) {
+          if (!sale) return;
+          state.inv = {
+            saleId: sale.id,
+            step: 1,
+            client: 0,
+            type: "pos",
+            pay: 0,
+            copies: 0,
+            print: true,
+            km: "",
+            q: "",
+          };
+          go("invoice");
+        }
+        function invoice() {
+          const iv = state.inv,
+            s = iv && saleById(iv.saleId);
+          if (!s) {
+            setTimeout(() => go("lobby"));
+            return "";
+          }
+          const head = (n, t) =>
+            `<div class="step-head"><div class="circle">${n} de 3</div><h4>${t}</h4></div>`;
+          let body = "";
+          if (iv.step === 1) {
+            const list = CLIENTS.filter(
+              (c) =>
+                !iv.q ||
+                (c.nit + " " + c.name)
+                  .toLowerCase()
+                  .includes(iv.q.toLowerCase()),
+            );
+            body =
+              head(1, "Selecciona el cliente") +
+              `<div class="search"><input id="q" placeholder="Buscar otro cliente por NIT, Cédula o Nombre" value="${iv.q}"><img src="assets/basket/search.svg" alt=""></div>` +
+              list
+                .map(
+                  (c) =>
+                    `<div class="client ${CLIENTS[iv.client].nit === c.nit ? "sel" : ""}" data-c="${c.nit}"><strong>${c.name}</strong><p>Nit/CC: ${c.nit}</p></div>`,
+                )
+                .join("") +
+              `<div class="client new" id="newClient">+ Crear nuevo cliente</div><button class="btn-next" id="n1" style="margin-top:14px">Siguiente</button>`;
+          } else if (iv.step === 2) {
+            body =
+              `<button class="back-row" id="b1" style="position:static;margin:0">←</button>` +
+              head(2, "Selecciona el tipo de venta") +
+              SALE_TYPES.map(
+                (t) =>
+                  `<div class="opt ${iv.type === t.code ? "sel" : ""}" data-t="${t.code}"><div class="ic">${t.ic}</div><span>${t.name}</span></div>`,
+              ).join("") +
+              (iv.type === "cupo"
+                ? `<p class="hint">Cliente: ${CLIENTS[iv.client].name}. Sin conexión no se puede validar el cupo; se verificará al sincronizar.</p>`
+                : "") +
+              (iv.type === "fe" && !state.online
+                ? `<p class="hint">Sin conexión: la factura electrónica quedará en cola y se emitirá al sincronizar.</p>`
+                : "") +
+              `<button class="btn-next" id="n2" style="margin-top:14px">Siguiente</button>`;
+          } else {
+            const done = iv.copies > 0;
+            body =
+              `<button class="back-row" id="b2" style="position:static;margin:0">←</button>` +
+              head(3, "Selecciona el medio de pago") +
+              (!done
+                ? `<input class="plain-input" id="km" placeholder="Kilometros recorridos(opcional)" value="${iv.km}" inputmode="numeric">` +
+                  PAYMENTS.map(
+                    (p, i) =>
+                      `<div class="opt ${iv.pay === i ? "sel" : ""}" data-p="${i}"><div class="ic">${p.ic}</div><span>${p.name}</span></div>`,
+                  ).join("")
+                : "") +
+              `<p style="margin:12px 0;font-size:15px">Copias generadas: ${iv.copies}</p>` +
+              (!done
+                ? `<div class="switch"><span>Imprimir esta venta</span><input type="checkbox" id="prt" ${iv.print ? "checked" : ""}></div>
+          <button class="btn-next" id="fin">${iv.print ? "Imprimir" : "Finalizar sin imprimir"}</button>`
+                : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="btn-option" id="copy">Imprimir copia</button><button class="btn-option" id="end">Finalizar venta</button></div>`);
+          }
+          return `<section class="screen active" style="padding-top:76px"><div class="step">${body}</div></section>`;
+        }
+        invoice.bind = () => {
+          const iv = state.inv,
+            re = () => {
+              render();
+            };
+          if (iv.step === 1) {
+            $("q").oninput = (e) => {
+              iv.q = e.target.value;
+              const pos = e.target.selectionStart;
+              re();
+              const q = $("q");
+              q.focus();
+              q.setSelectionRange(pos, pos);
+            };
+            document.querySelectorAll("[data-c]").forEach(
+              (el) =>
+                (el.onclick = () => {
+                  iv.client = CLIENTS.findIndex((c) => c.nit === el.dataset.c);
+                  re();
+                }),
+            );
+            $("newClient").onclick = () =>
+              toast(
+                "Crear clientes requiere conexión (no disponible en el prototipo)",
+              );
+            $("n1").onclick = () => {
+              iv.step = 2;
+              re();
+            };
+          } else if (iv.step === 2) {
+            $("b1").onclick = () => {
+              iv.step = 1;
+              re();
+            };
+            document.querySelectorAll("[data-t]").forEach(
+              (el) =>
+                (el.onclick = () => {
+                  iv.type = el.dataset.t;
+                  re();
+                }),
+            );
+            $("n2").onclick = () => {
+              iv.step = 3;
+              re();
+            };
+          } else {
+            $("b2").onclick = () => {
+              iv.step = 2;
+              re();
+            };
+            const km = $("km");
+            if (km) km.oninput = (e) => (iv.km = e.target.value);
+            document.querySelectorAll("[data-p]").forEach(
+              (el) =>
+                (el.onclick = () => {
+                  iv.pay = +el.dataset.p;
+                  re();
+                }),
+            );
+            const prt = $("prt");
+            if (prt)
+              prt.onchange = (e) => {
+                iv.print = e.target.checked;
+                re();
+              };
+            const fin = $("fin");
+            if (fin)
+              fin.onclick = () => {
+                if (iv.print) {
+                  iv.copies = 1;
+                  toast("Ticket enviado a impresión");
+                  re();
+                } else finish();
+              };
+            const copy = $("copy");
+            if (copy)
+              copy.onclick = () => {
+                iv.copies++;
+                toast("Copia " + iv.copies + " enviada a impresión");
+                re();
+              };
+            const end = $("end");
+            if (end) end.onclick = finish;
+          }
+        };
+        function finish() {
+          const iv = state.inv,
+            s = saleById(iv.saleId);
+          Object.assign(s, {
+            status: "done",
+            client: CLIENTS[iv.client],
+            saleType: iv.type,
+            payment: PAYMENTS[iv.pay].name,
+            km: iv.km,
+            copies: iv.copies,
+            printed: iv.copies > 0,
+            doneAt: Date.now(),
+          });
+          if (s.type === "fuel") delete state.fuelOpen[s.hose];
+          state.cart = [];
+          state.inv = null;
+          save();
+          renderStatus();
+          toast(
+            state.online
+              ? "Venta finalizada. Sincronizando…"
+              : "Venta guardada sin conexión",
+          );
+          go(s.type === "fuel" ? "tankers" : "lobby");
+          if (state.online) sync();
+        }
+
+        /* ================= 7. Canastilla ================= */
+        const cartLines = () =>
+          state.cart.map((c) => ({ ...c, line: c.price * c.qty }));
+        const totals = () => {
+          const sub = cartLines().reduce((a, c) => a + c.line, 0),
+            tax = cartLines().reduce((a, c) => a + c.line * c.tax, 0);
+          return { sub, tax, total: sub + tax };
+        };
+        function pos() {
+          const list = BASKET.filter(
+            (p) =>
+              !state.basketFilter ||
+              p.name.toLowerCase().includes(state.basketFilter.toLowerCase()),
+          );
+          const t = totals();
+          return `<section class="screen active" style="padding-top:80px"><div style="max-width:900px;margin:0 auto">
+      <div class="search"><input id="bq" placeholder="Buscar Producto" value="${state.basketFilter}"><img src="assets/basket/search.svg" alt=""></div>
+      <div class="prod-grid">${
+        list.length
+          ? list
+              .map(
+                (p) => `<div class="prod" data-p="${p.id}">
+        <div class="pi" style="--m:url(assets/basket/default-product.svg)"></div><div class="nm">${p.name}</div><div class="pr">${money(p.price * (1 + p.tax))}</div></div>`,
+              )
+              .join("")
+          : '<h2 class="empty" style="grid-column:1/-1">No se encontraron Productos</h2>'
+      }</div>
+      <div class="cart"><div class="cart-head">Productos seleccionados</div>
+        ${state.cart
+          .map(
+            (c) => `<div class="cart-item"><span class="nm">${c.name}</span>
+          <button class="round" data-sub="${c.id}">−</button><b>${c.qty}</b><button class="round" data-add="${c.id}">+</button>
+            <span class="pr">${money(c.price * c.qty)}</span><button class="round" data-del="${c.id}">×</button></div>`,
+          )
+          .join("")}
+        <divq  class="totals">
+          <div class="t b"><span>SUB TOTAL:</span><span>${money(t.sub)}</span></div>
+          <div class="t"><span>IMPUESTOS:</span><span>${money(t.tax)}</span></div>
+          <div class="t b"><span>PRECIO TOTAL:</span><span>${money(t.total)}</span></div>
+          <div style="text-align:center;margin-top:12px"><button class="main-button" id="posNext" style="width:100%">Continuar</button></div>
+        </div></div></div></section>`;
+        }
+        pos.bind = () => {
+          $("bq").oninput = (e) => {
+            state.basketFilter = e.target.value;
+            const pos_ = e.target.selectionStart;
+            render();
+            const q = $("bq");
+            q.focus();
+            q.setSelectionRange(pos_, pos_);
+          };
+          const find = (id) => state.cart.find((c) => c.id == id);
+          document.querySelectorAll("[data-p]").forEach(
+            (el) =>
+              (el.onclick = () => {
+                const p = BASKET.find((x) => x.id == el.dataset.p);
+                modal(
+                  "Cantidad",
+                  `<h1>${p.name}</h1><p style="margin:6px 0 16px">${money(p.price * (1 + p.tax))}</p>
+        <div class="field"><input id="qty" type="number" min="1" value="1" inputmode="numeric" placeholder="Cantidad"></div>
+        <button class="main-button" id="qOk">Agregar</button>`,
+                );
+                $("qOk").onclick = () => {
+                  const n = Math.floor(+$("qty").value);
+                  if (!(n >= 1 && n <= 999))
+                    return toast("Cantidad inválida", true);
+                  const ex = find(p.id);
+                  if (ex) ex.qty += n;
+                  else state.cart.push({ ...p, qty: n });
+                  closeModal();
+                  render();
+                };
+              }),
+          );
+          document.querySelectorAll("[data-add]").forEach(
+            (el) =>
+              (el.onclick = () => {
+                find(el.dataset.add).qty++;
+                render();
+              }),
+          );
+          document.querySelectorAll("[data-sub]").forEach(
+            (el) =>
+              (el.onclick = () => {
+                const c = find(el.dataset.sub);
+                if (c.qty > 1) c.qty--;
+                render();
+              }),
+          );
+          document.querySelectorAll("[data-del]").forEach(
+            (el) =>
+              (el.onclick = () => {
+                state.cart = state.cart.filter((c) => c.id != el.dataset.del);
+                render();
+              }),
+          );
+          $("posNext").onclick = () => {
+            if (!state.cart.length)
+              return toast("Agrega al menos un producto", true);
+            modal(
+              "Regresar",
+              `<h1>Ingresa la placa del vehículo</h1>
+        <div class="field" style="margin-top:24px"><input id="bp" placeholder="Placa" maxlength="6" style="text-transform:uppercase"></div>
+        <div class="field-err hidden" id="bpE">La placa debe tener 6 dígitos</div>
+        <button class="main-button" id="bpOk" style="margin-top:12px">Continuar</button>`,
+            );
+            $("bpOk").onclick = () => {
+              const v = $("bp").value.trim().toUpperCase();
+              if (v.length !== 6) return $("bpE").classList.remove("hidden");
+              const t = totals();
+              const sale = {
+                id: crypto.randomUUID(),
+                type: "basket",
+                items: cartLines().map(({ id, name, qty, price }) => ({
+                  id,
+                  name,
+                  qty,
+                  price,
+                })),
+                plaque: v,
+                product: "CANASTILLA",
+                total: Math.round(t.total),
+                status: "open",
+                synced: false,
+                at: Date.now(),
+                island: state.island.id,
+              };
+              state.sales.push(sale);
+              save();
+              closeModal();
+              startInvoice(sale);
+            };
+          };
+        };
+
+        /* ================= 8. Histórico de tanqueos ================= */
+        function history() {
+          const list = state.sales
+            .filter(
+              (s) =>
+                s.type === (state.hist === "fuel" ? "fuel" : "basket") &&
+                s.status === "done",
+            )
+            .slice()
+            .reverse();
+          return `<section class="screen active" style="padding-top:80px"><div style="max-width:420px;margin:0 auto">
+      <div class="tabs"><button class="tab ${state.hist === "fuel" ? "sel" : ""}" data-h="fuel"><img src="assets/history/fuel.svg" alt="">Combustible</button>
+        <button class="tab ${state.hist === "basket" ? "sel" : ""}" data-h="basket"><img src="assets/history/basket.svg" alt="">Canastilla</button></div>
+      <h2 style="text-align:center;font-weight:300;margin:10px 0 16px">Últimas Ventas Realizadas</h2>
+      ${
+        list.length
+          ? list
+              .map(
+                (s, i) => `<div class="card-hist"><div class="n">${i + 1}</div>
+        ${s.type === "fuel" ? `<h5>Manguera: ${s.hose}</h5>` : ""}<h5>Placa: ${s.plaque}</h5>
+        ${s.type === "fuel" ? `<h5>Valor Unitario: $ ${s.price.toLocaleString("es-CO")}</h5><h5>Volumen: ${s.volume}</h5>` : `<h5>Productos: ${s.items.reduce((a, x) => a + x.qty, 0)}</h5>`}
+        <h5>Valor Total: $ ${s.total.toLocaleString("es-CO")}</h5>
+        <h5><span class="badge ${s.synced ? "synced" : "pending"}">${s.synced ? "Sincronizada" : "Pendiente de sincronizar"}</span></h5></div>`,
+              )
+              .join("")
+          : '<h3 class="empty">No hay ventas</h3>'
+      }</div></section>`;
+        }
+        history.bind = () =>
+          document.querySelectorAll("[data-h]").forEach(
+            (b) =>
+              (b.onclick = () => {
+                state.hist = b.dataset.h;
+                render();
+              }),
+          );
+
+        /* ================= Salir (botón del menú): cambiar isla / cerrar sesión ================= */
+        function openExit() {
+          const n = pending();
+          modal(
+            "Cerrar sesión",
+            `<h1>Cerrar sesión</h1>
+      <p style="margin:12px 0 20px;font-size:15px">${n ? `Hay ${n} venta(s) sin sincronizar. Se enviarán cuando haya conexión.` : "Todas las ventas están sincronizadas."}<br>Para cambiar de isla debes cerrar sesión.</p>
+      <button class="main-button" id="exOut">Cerrar sesión</button><br><button class="link-button" id="exNo">Cancelar</button>`,
+          );
+          $("exOut").onclick = () => {
+            closeModal();
+            logout();
+          };
+          $("exNo").onclick = closeModal;
+        }
+        function openHelp() {
+          modal(
+            "Ayuda",
+            `<h1>Ayuda</h1><p style="margin:14px 0;font-size:15px">Modo sin conexión: puedes registrar ventas aunque no haya internet. Se sincronizan automáticamente al recuperar la conexión.</p><button class="main-button" id="hOk">Entendido</button>`,
+          );
+          $("hOk").onclick = closeModal;
+        }
+
+        /* ================= Sincronización simulada ================= */
+        let syncing = false;
+        async function sync() {
+          if (syncing || !state.online || pending() === 0) return;
+          syncing = true;
+          $("syncBtn").textContent = "⟳ Sincronizando…";
+          await new Promise((r) => setTimeout(r, 1200)); // (Mock) POST /sync/push con ids de cliente (idempotente)
+          state.sales.forEach((s) => {
+            if (s.status === "done") s.synced = true;
+          });
+          syncing = false;
+          save();
+          renderStatus();
+          toast("Datos sincronizados con la nube");
+          if (state.view === "history") render();
+        }
+        $("syncBtn").onclick = sync;
+        $("netToggle").onclick = () => setOnline(!state.online);
+        function setOnline(v) {
+          state.online = v;
+          renderStatus();
+          toast(v ? "Conexión recuperada" : "Modo sin conexión");
+          if (v) sync();
+        }
+        window.addEventListener("online", () => setOnline(true));
+        window.addEventListener("offline", () => setOnline(false));
+
+        render();
+      })();
+    </script>
+  </body>
+</html>
