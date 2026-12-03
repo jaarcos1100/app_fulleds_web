@@ -1,6 +1,10 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 
 buildscript {
+    // Versiones del classpath fijadas en buildscript-gradle.lockfile (regenerar: gradlew dependencies --write-locks)
+    configurations.classpath {
+        resolutionStrategy.activateDependencyLocking()
+    }
     
     repositories {
         google()
@@ -16,6 +20,11 @@ buildscript {
 }
 
 apply from: "variables.gradle"
+
+// Versiones de las dependencias fijadas en gradle.lockfile (regenerar: gradlew dependencies --write-locks)
+dependencyLocking {
+    lockAllConfigurations()
+}
 
 allprojects {
     repositories {

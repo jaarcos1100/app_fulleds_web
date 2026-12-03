@@ -8,6 +8,10 @@ ext {
 }
 
 buildscript {
+    // Versiones del classpath fijadas en buildscript-gradle.lockfile (regenerar: gradlew dependencies --write-locks)
+    configurations.classpath {
+        resolutionStrategy.activateDependencyLocking()
+    }
     repositories {
         flatDir {
             dirs '../libs'
@@ -21,6 +25,11 @@ buildscript {
 }
 
 apply plugin: 'com.android.library'
+
+// Versiones de las dependencias fijadas en gradle.lockfile (regenerar: gradlew dependencies --write-locks)
+dependencyLocking {
+    lockAllConfigurations()
+}
 
 android {
     namespace = "com.fullcolombia.plugins.dataphone"

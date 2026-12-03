@@ -1,29 +1,30 @@
-/** `crypto.randomUUID` solo existe en contextos seguros (https/localhost); hay que tener alternativa. */
-export function uuid(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID();
-  }
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
-    const r = Math.floor(Math.random() * 16);
-    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
-  });
-}
-
 const PBKDF2_ITERATIONS = 100_000;
 
 const toHex = (bytes: Uint8Array) => Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
 
+/**
+ * Bytes aleatorios criptográficamente seguros. `crypto.getRandomValues` existe en todos los navegadores y
+ * WebViews, también fuera de contextos seguros (a diferencia de `crypto.randomUUID` y `crypto.subtle`).
+ */
+function randomBytes(byteCount: number): Uint8Array {
+  return crypto.getRandomValues(new Uint8Array(byteCount));
+}
+
+/** `crypto.randomUUID` solo existe en contextos seguros (https/localhost); fuera de ellos se arma un UUID v4. */
+export function uuid(): string {
+  if (typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  const bytes = randomBytes(16);
+  bytes[6] = (bytes[6] & 0x0f) | 0x40; // versión 4
+  bytes[8] = (bytes[8] & 0x3f) | 0x80; // variante RFC 4122
+  const hex = toHex(bytes);
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
 /** Texto hexadecimal aleatorio de `byteCount` bytes (2 caracteres por byte). */
 export function randomHex(byteCount: number): string {
-  const bytes = new Uint8Array(byteCount);
-  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
-    crypto.getRandomValues(bytes);
-  } else {
-    for (let i = 0; i < bytes.length; i++) {
-      bytes[i] = Math.floor(Math.random() * 256);
-    }
-  }
-  return toHex(bytes);
+  return toHex(randomBytes(byteCount));
 }
 
 /** Sal aleatoria (16 bytes en hexadecimal), distinta por usuario. */

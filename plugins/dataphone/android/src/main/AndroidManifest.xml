@@ -20,5 +20,6 @@
         <package android:name="com.credibanco.smartposemulator" />
     </queries>
 
-    <application android:requestLegacyExternalStorage="true" />
+    <!-- allowBackup en false igual que la app: un respaldo no debe sacar del equipo las ventas ni la sesión. -->
+    <application android:allowBackup="false" android:requestLegacyExternalStorage="true" />
 </manifest>

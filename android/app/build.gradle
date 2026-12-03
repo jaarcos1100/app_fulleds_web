@@ -1,5 +1,10 @@
 apply plugin: 'com.android.application'
 
+// Versiones de las dependencias fijadas en gradle.lockfile (regenerar: gradlew dependencies --write-locks)
+dependencyLocking {
+    lockAllConfigurations()
+}
+
 android {
     namespace = "com.fullcolombia.isleros.offline"
     compileSdk = rootProject.ext.compileSdkVersion

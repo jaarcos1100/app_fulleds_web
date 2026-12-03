@@ -8,6 +8,17 @@ describe('crypto utils', () => {
     expect(a).not.toBe(b);
   });
 
+  it('uuid sin crypto.randomUUID (http desde una IP) arma un UUID v4 válido', () => {
+    vi.stubGlobal('crypto', { getRandomValues: crypto.getRandomValues.bind(crypto) });
+    try {
+      const a = uuid();
+      expect(a).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+      expect(uuid()).not.toBe(a);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('randomSalt genera sales de 32 caracteres hexadecimales y distintas', () => {
     const a = randomSalt();
     expect(a).toMatch(/^[0-9a-f]{32}$/);
