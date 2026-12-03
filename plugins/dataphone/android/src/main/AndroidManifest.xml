@@ -20,6 +20,12 @@
         <package android:name="com.credibanco.smartposemulator" />
     </queries>
 
-    <!-- allowBackup en false igual que la app: un respaldo no debe sacar del equipo las ventas ni la sesión. -->
-    <application android:allowBackup="false" android:requestLegacyExternalStorage="true" />
+    <!--
+      allowBackup en false igual que la app: un respaldo no debe sacar del equipo las ventas ni la sesión.
+      El plugin no usa http; el valor final de usesCleartextTraffic lo decide la app según el tipo de build.
+    -->
+    <application
+        android:allowBackup="false"
+        android:usesCleartextTraffic="false"
+        android:requestLegacyExternalStorage="true" />
 </manifest>

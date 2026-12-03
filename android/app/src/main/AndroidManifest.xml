@@ -1,8 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
+    <!--
+      usesCleartextTraffic depende del tipo de build (ver buildTypes en app/build.gradle): false en release, true en debug.
+      tools:replace hace que este valor mande sobre el de los plugins (el del datáfono lo declara en false).
+    -->
     <application
         android:allowBackup="false"
+        android:usesCleartextTraffic="${usesCleartextTraffic}"
+        tools:replace="android:usesCleartextTraffic"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"

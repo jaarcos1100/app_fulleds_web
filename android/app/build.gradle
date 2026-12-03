@@ -22,7 +22,12 @@ android {
         }
     }
     buildTypes {
+        // http sin cifrar solo en debug (backend de desarrollo en http://IP:puerto); en release el backend va por HTTPS.
+        debug {
+            manifestPlaceholders = [usesCleartextTraffic: "true"]
+        }
         release {
+            manifestPlaceholders = [usesCleartextTraffic: "false"]
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
