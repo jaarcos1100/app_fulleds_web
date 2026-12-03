@@ -73,10 +73,12 @@ export function isShiftConflict(error: unknown): boolean {
     && (error.code === 'ISLE_BUSY' || error.code === 'SHIFT_ALREADY_OPEN' || error.code === 'ISLE_DISABLED');
 }
 
+/** Mensajes del backend cuando el correo no existe o no coincide con la contraseña: el usuario ve lo mismo en ambos. */
+const CREDENTIAL_MESSAGES = ['USER_NOT_FOUND', 'USER_OR_PASSWORD_INCORRECT'];
+
 /** Mensajes de negocio del backend (`body.message`) → código del front. */
 const BACKEND_CODES: Record<string, ApiErrorCode> = {
-  USER_NOT_FOUND: 'CREDENTIALS',
-  USER_OR_PASSWORD_INCORRECT: 'CREDENTIALS',
+  ...Object.fromEntries(CREDENTIAL_MESSAGES.map(message => [message, 'CREDENTIALS' as const])),
   USER_BLOCKED: 'USER_BLOCKED',
   // módulo de estaciones
   ORGANIZATION_FORBIDDEN: 'FORBIDDEN',
